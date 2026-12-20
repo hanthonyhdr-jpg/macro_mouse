@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macro Mouse — Gravador e reprodutor de macros para Windows</title>
+<meta name="description" content="Macro Mouse grava e reproduz cliques, movimentos e rolagens do mouse com precisão em vários monitores. Presets, velocidade ajustável, repetição infinita e atalhos globais F8/F9.">
+<meta name="theme-color" content="#050506">
+<link rel="icon" href="../assets/icon.png" type="image/png">
+<style>
+  :root {
+    --bg: #050506;
+    --bg-2: #0B0B0C;
+    --surface: #111113;
+    --surface-2: #151517;
+    --surface-3: #1F1F22;
+    --input: #070708;
+    --border: #26262A;
+    --border-soft: #1B1B1E;
+    --border-hi: #3A3A40;
+    --text: #F5F5F7;
+    --text-2: #BDBDC6;
+    --muted: #85858E;
+    --accent: #7869FF;
+    --accent-hover: #8D82FF;
+    --accent-press: #6555E8;
+    --accent-light: #C9C3FF;
+    --cyan: #38BDF8;
+    --rose: #E63E60;
+    --rose-hover: #F45675;
+    --emerald: #19C992;
+    --emerald-hover: #2ADBA5;
+    --amber: #F5B84B;
+    --pink: #F472B6;
+    --purple: #C4B5FD;
+    --font: "Segoe UI", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --mono: "Cascadia Code", "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+    --container: 1180px;
+    --radius: 18px;
+    --shadow-lg: 0 30px 80px -20px rgba(0, 0, 0, .75);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.58;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+      radial-gradient(900px 520px at 78% -6%, rgba(120, 105, 255, .16), transparent 62%),
+      radial-gradient(700px 460px at 8% 18%, rgba(56, 189, 248, .07), transparent 65%),
+      linear-gradient(180deg, #060607 0%, #050506 50%, #060607 100%);
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .035;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, .9) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .9) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, .9), transparent 62%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .9), transparent 62%);
+  }
+  ::selection { background: rgba(120, 105, 255, .45); color: #fff; }
+  [hidden] { display: none !important; }
+  a { color: inherit; text-decoration: none; }
+  button, input { font: inherit; }
+  button { color: inherit; }
+  img, svg { max-width: 100%; }
+  h1, h2, h3, h4, p { margin: 0; }
+  .container { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 26px; }
+  .icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .logo-svg { display: block; width: 40px; height: 40px; flex: none; border-radius: 11px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+  /* ---------- botões ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 18px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: transform .16s ease, background .16s ease, border-color .16s ease, box-shadow .16s ease, opacity .16s ease;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .btn .icon { width: 17px; height: 17px; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn:disabled { opacity: .42; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-lg { padding: 14px 22px; font-size: 15px; border-radius: 14px; }
+  .btn-sm { padding: 8px 13px; font-size: 12.5px; border-radius: 10px; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent-hover), var(--accent) 55%, var(--accent-press));
+    color: #fff;
+    box-shadow: 0 12px 30px -10px rgba(120, 105, 255, .75), inset 0 1px 0 rgba(255, 255, 255, .28);
+  }
+  .btn-primary:hover { background: linear-gradient(135deg, #9c93ff, var(--accent-hover) 55%, var(--accent)); box-shadow: 0 16px 36px -10px rgba(120, 105, 255, .9), inset 0 1px 0 rgba(255, 255, 255, .3); }
+  .btn-secondary {
+    background: rgba(255, 255, 255, .045);
+    border-color: var(--border-hi);
+    color: var(--text);
+  }
+  .btn-secondary:hover { background: rgba(255, 255, 255, .08); border-color: #4c4c56; }
+  .btn-ghost { background: transparent; border-color: var(--border); color: var(--text-2); }
+  .btn-ghost:hover { background: rgba(255, 255, 255, .05); color: var(--text); border-color: var(--border-hi); }
+  .btn-rec { background: linear-gradient(135deg, var(--rose-hover), var(--rose)); color: #fff; box-shadow: 0 10px 24px -10px rgba(230, 62, 96, .75), inset 0 1px 0 rgba(255, 255, 255, .22); }
+  .btn-rec:hover { filter: brightness(1.06); }
+  .btn-play { background: linear-gradient(135deg, var(--emerald-hover), var(--emerald)); color: #032018; box-shadow: 0 10px 24px -10px rgba(25, 201, 146, .65), inset 0 1px 0 rgba(255, 255, 255, .26); }
+  .btn-play:hover { filter: brightness(1.05); }
+  .btn-stop { background: rgba(255, 255, 255, .06); border-color: var(--border-hi); color: var(--text); }
+  .btn-stop:not(:disabled):hover { background: rgba(244, 86, 117, .16); border-color: rgba(244, 86, 117, .6); color: #FFB0BC; }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(120, 105, 255, .35);
+    background: rgba(120, 105, 255, .1);
+    color: var(--accent-light);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+  }
+  .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+  .grad-text { background: linear-gradient(100deg, #C9C3FF 0%, #8D82FF 38%, #38BDF8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* ---------- header ---------- */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: rgba(5, 5, 6, .72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(255, 255, 255, .06);
+  }
+  .nav { display: flex; align-items: center; gap: 26px; height: 72px; }
+  .brand { display: inline-flex; align-items: center; gap: 11px; font-weight: 800; font-size: 17px; letter-spacing: -.01em; }
+  .brand .logo-svg { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 8px 20px -8px rgba(120, 105, 255, .8); }
+  .nav-links { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  .nav-links a {
+    padding: 8px 12px;
+    border-radius: 9px;
+    color: var(--text-2);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: color .15s, background .15s;
+  }
+  .nav-links a:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
+  .nav-cta { margin-left: 4px; }
+  .nav-cta .btn { padding: 9px 15px; font-size: 13px; }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; padding: 74px 0 44px; overflow: hidden; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.14fr); gap: 48px; align-items: center; }
+  .hero-copy h1 { margin: 20px 0 18px; font-size: clamp(38px, 5.2vw, 62px); line-height: 1.04; letter-spacing: -.035em; font-weight: 800; }
+  .hero-copy .lead { max-width: 540px; color: var(--text-2); font-size: clamp(15.5px, 1.45vw, 18px); line-height: 1.62; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .btn-sub { display: block; font-size: 11px; font-weight: 500; opacity: .78; margin-top: 2px; }
+  .btn-lg .btn-stack { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+  .hero-points { display: flex; flex-wrap: wrap; gap: 9px 20px; margin: 26px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 13px; }
+  .hero-points li { display: inline-flex; align-items: center; gap: 7px; }
+  .hero-points li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px rgba(25, 201, 146, .8); }
+
+  /* mock do app */
+  .hero-visual { position: relative; min-width: 0; padding: 18px 6px; }
+  .hero-visual::before {
+    content: "";
+    position: absolute;
+    inset: 2% -4% 0 2%;
+    background: radial-gradient(closest-side, rgba(120, 105, 255, .3), transparent 75%);
+    filter: blur(24px);
+    pointer-events: none;
+  }
+  .app-mock {
+    position: relative;
+    z-index: 2;
+    border-radius: 18px;
+    background: #0B0B0C;
+    border: 1px solid #2B2B32;
+    box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .03), inset 0 1px 0 rgba(255, 255, 255, .06);
+    overflow: hidden;
+    font-size: 11px;
+  }
+  .mock-titlebar { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; background: #0E0E10; border-bottom: 1px solid var(--border-soft); color: var(--text-2); font-size: 11.5px; font-weight: 600; }
+  .mock-titlebar .logo-svg { width: 17px; height: 17px; border-radius: 5px; }
+  .mock-winbtns { margin-left: auto; display: flex; gap: 14px; color: var(--muted); font-size: 10px; letter-spacing: .02em; }
+  .mock-app { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 11px; }
+  .mock-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .mock-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .mock-brand .logo-svg { width: 30px; height: 30px; border-radius: 9px; }
+  .mock-brand strong { display: block; font-size: 14px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; }
+  .mock-brand span { display: block; color: var(--muted); font-size: 9.5px; margin-top: 2px; }
+  .mock-status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; background: rgba(25, 201, 146, .1); border: 1px solid rgba(25, 201, 146, .28); color: #7DEBC9; font-size: 9.5px; font-weight: 700; white-space: nowrap; }
+  .mock-status i { width: 5px; height: 5px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 7px var(--emerald); }
+  .mock-grid { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 10px; }
+  .mock-panel { background: #101012; border: 1px solid var(--border-soft); border-radius: 12px; padding: 10px 11px; min-width: 0; }
+  .mock-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+  .mock-panel-head strong { font-size: 11.5px; font-weight: 700; }
+  .mock-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--surface-3); border: 1px solid var(--border); color: var(--text-2); font-size: 9px; font-weight: 700; }
+  .mock-search { display: flex; align-items: center; height: 26px; padding: 0 9px; margin-bottom: 7px; border-radius: 8px; background: var(--input); border: 1px solid var(--border-soft); color: var(--muted); font-size: 9.5px; }
+  .mock-preset { display: flex; align-items: center; gap: 8px; padding: 6px 7px; border-radius: 8px; border: 1px solid transparent; color: var(--text-2); }
+  .mock-preset + .mock-preset { margin-top: 3px; }
+  .mock-preset.active { background: rgba(120, 105, 255, .12); border-color: rgba(120, 105, 255, .36); }
+  .mock-dot { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 7px; background: color-mix(in srgb, var(--c, #7869FF) 18%, #151517); color: var(--c, #7869FF); font-size: 7px; }
+  .mock-preset b { display: block; font-size: 10px; font-weight: 600; color: var(--text); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 145px; }
+  .mock-preset small { display: block; color: var(--muted); font-size: 8.8px; margin-top: 1px; }
+  .mock-mini-actions { display: flex; gap: 5px; margin-top: 9px; }
+  .mock-mini-actions span { flex: 1; text-align: center; padding: 5px 4px; border-radius: 7px; border: 1px solid var(--border); color: var(--muted); font-size: 8.5px; white-space: nowrap; }
+  .mock-mini-actions span:first-child { background: rgba(120, 105, 255, .16); border-color: rgba(120, 105, 255, .4); color: var(--accent-light); }
+  .mock-tabs { display: flex; gap: 3px; padding: 2px; border-radius: 999px; background: #0A0A0C; border: 1px solid var(--border-soft); }
+  .mock-tabs i { font-style: normal; padding: 3px 8px; border-radius: 999px; color: var(--muted); font-size: 8.5px; font-weight: 600; }
+  .mock-tabs i.active { background: rgba(120, 105, 255, .22); color: var(--accent-light); }
+  .mock-map-wrap { border-radius: 9px; background: #050506; border: 1px solid #18181B; overflow: hidden; aspect-ratio: 320 / 170; }
+  .mock-map-wrap svg { display: block; width: 100%; height: 100%; }
+  .mock-map-path { stroke-dasharray: 520; stroke-dashoffset: 0; animation: dashDraw 7s ease-in-out infinite alternate; }
+  .mock-bottom { display: grid; grid-template-columns: 1.08fr .92fr; gap: 10px; align-items: stretch; }
+  .mock-actions { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+  .mock-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border); background: #111113; color: var(--text-2); font-size: 9px; font-weight: 600; white-space: nowrap; }
+  .mock-btn.rec { background: linear-gradient(135deg, var(--rose-hover), var(--rose)); border-color: transparent; color: #fff; }
+  .mock-btn.play { background: rgba(25, 201, 146, .12); border-color: rgba(25, 201, 146, .32); color: #86EED0; }
+  .mock-settings-row { display: grid; grid-template-columns: auto 1fr auto; gap: 9px; align-items: center; padding: 8px 10px; background: #101012; border: 1px solid var(--border-soft); border-radius: 11px; }
+  .mock-setting small { display: block; font-size: 8px; color: var(--muted); white-space: nowrap; }
+  .mock-setting b { display: block; font-size: 10.5px; font-weight: 700; margin-top: 1px; white-space: nowrap; }
+  .mock-setting.wide b { color: var(--accent-light); }
+  .mock-slider { display: block; height: 4px; border-radius: 99px; background: #26262C; margin-top: 4px; position: relative; min-width: 44px; }
+  .mock-slider i { position: absolute; left: 0; top: 0; bottom: 0; width: 46%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-hover)); }
+  .mock-slider::after { content: ""; position: absolute; left: 46%; top: 50%; width: 8px; height: 8px; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--accent); }
+
+  .floating-hud {
+    position: absolute;
+    z-index: 4;
+    right: -14px;
+    top: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: rgba(19, 19, 21, .94);
+    border: 1px solid rgba(244, 86, 117, .42);
+    box-shadow: 0 14px 36px -10px rgba(0, 0, 0, .8), 0 0 24px -8px rgba(244, 86, 117, .45);
+    font-size: 11.5px;
+    color: var(--text-2);
+    white-space: nowrap;
+    animation: bob 5.5s ease-in-out infinite;
+    backdrop-filter: blur(8px);
+  }
+  .floating-hud b { color: var(--text); font-weight: 700; }
+  .floating-hud .sep { color: #4B4B55; }
+  .floating-chip {
+    position: absolute;
+    z-index: 4;
+    left: -14px;
+    bottom: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: rgba(19, 19, 21, .94);
+    border: 1px solid rgba(25, 201, 146, .32);
+    box-shadow: 0 14px 36px -10px rgba(0, 0, 0, .8);
+    font-size: 11.5px;
+    color: var(--text-2);
+    white-space: nowrap;
+    animation: bob 6.5s ease-in-out -2s infinite;
+    backdrop-filter: blur(8px);
+  }
+  .pulse-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .pulse-dot.rose { background: var(--rose-hover); animation: hudPulseFixed 1.6s infinite; --pulse-rgb: 244, 86, 117; }
+  .pulse-dot.emerald { background: var(--emerald); animation: hudPulseFixed 1.8s .3s infinite; --pulse-rgb: 25, 201, 146; }
+
+  /* ---------- stats ---------- */
+  .stats-strip { padding: 8px 0 12px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--border-soft); border: 1px solid var(--border-soft); border-radius: 16px; overflow: hidden; }
+  .stat { background: #0B0B0D; padding: 20px 22px; display: flex; flex-direction: column; gap: 3px; }
+  .stat strong { font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: var(--text); }
+  .stat strong em { font-style: normal; color: var(--accent-light); }
+  .stat span { color: var(--muted); font-size: 12.5px; }
+
+  /* ---------- seções ---------- */
+  .section { position: relative; padding: 86px 0; }
+  .section-head { max-width: 720px; margin: 0 auto 42px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .section-head h2 { font-size: clamp(29px, 3.5vw, 42px); line-height: 1.1; letter-spacing: -.03em; font-weight: 800; }
+  .section-head p { color: var(--text-2); font-size: 16px; max-width: 620px; }
+  .section-head.left { margin-left: 0; text-align: left; align-items: flex-start; }
+
+  /* ---------- como funciona ---------- */
+  .steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .step-card { position: relative; padding: 26px 24px 24px; border-radius: var(--radius); background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, .012)); border: 1px solid var(--border); overflow: hidden; }
+  .step-card::after { content: ""; position: absolute; inset: auto -30% -55% -30%; height: 150px; background: radial-gradient(closest-side, var(--step-glow, rgba(120, 105, 255, .25)), transparent); pointer-events: none; }
+  .step-num { position: absolute; top: 20px; right: 22px; font-size: 34px; font-weight: 800; letter-spacing: -.04em; color: rgba(255, 255, 255, .07); line-height: 1; }
+  .icon-box { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 13px; background: color-mix(in srgb, var(--tone, #7869FF) 14%, transparent); border: 1px solid color-mix(in srgb, var(--tone, #7869FF) 32%, transparent); color: var(--tone, #7869FF); margin-bottom: 18px; }
+  .icon-box .icon { width: 22px; height: 22px; }
+  .tone-rose { --tone: #F45675; }
+  .tone-purple { --tone: #8D82FF; }
+  .tone-emerald { --tone: #2ADBA5; }
+  .tone-cyan { --tone: #38BDF8; }
+  .tone-amber { --tone: #F5B84B; }
+  .tone-pink { --tone: #F472B6; }
+  .step-card h3 { font-size: 19px; font-weight: 700; letter-spacing: -.015em; margin-bottom: 8px; }
+  .step-card p { color: var(--text-2); font-size: 14px; line-height: 1.62; }
+  .step-tag { display: inline-flex; align-items: center; gap: 7px; margin-top: 18px; padding: 6px 10px; border-radius: 9px; background: rgba(0, 0, 0, .28); border: 1px solid var(--border-soft); color: var(--text-2); font-size: 11.5px; font-family: var(--mono); }
+  .step-tag kbd, .kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; padding: 2px 6px; border-radius: 6px; background: #1C1C20; border: 1px solid #36363E; border-bottom-width: 2px; color: var(--text); font-family: var(--mono); font-size: 10.5px; font-weight: 700; line-height: 1.2; }
+
+  /* ---------- recursos ---------- */
+  .features-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .feature-card { padding: 24px 22px; border-radius: 16px; background: #0C0C0E; border: 1px solid var(--border-soft); transition: border-color .2s, transform .2s, background .2s; }
+  .feature-card:hover { border-color: var(--border-hi); background: #0F0F12; transform: translateY(-2px); }
+  .feature-card .icon-box { width: 40px; height: 40px; border-radius: 11px; margin-bottom: 16px; }
+  .feature-card .icon-box .icon { width: 20px; height: 20px; }
+  .feature-card h3 { font-size: 16.5px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 7px; }
+  .feature-card p { color: var(--text-2); font-size: 13.5px; line-height: 1.62; }
+  .feature-card code { font-family: var(--mono); font-size: 12px; color: var(--accent-light); background: rgba(120, 105, 255, .1); padding: 1px 5px; border-radius: 5px; }
+
+  /* ---------- FAQ ---------- */
+  .faq-wrap { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  .faq-item { border-radius: 14px; border: 1px solid var(--border-soft); background: #0C0C0E; overflow: hidden; transition: border-color .2s; }
+  .faq-item[open] { border-color: var(--border-hi); background: #0E0E11; }
+  .faq-item summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px 20px; cursor: pointer; font-weight: 600; font-size: 15px; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: "+"; flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--surface-3); border: 1px solid var(--border); color: var(--text-2); font-size: 16px; font-weight: 500; line-height: 1; transition: transform .2s, background .2s, color .2s; }
+  .faq-item[open] summary::after { content: "−"; background: rgba(120, 105, 255, .2); border-color: rgba(120, 105, 255, .45); color: var(--accent-light); }
+  .faq-item p { padding: 0 20px 18px; color: var(--text-2); font-size: 14px; line-height: 1.68; }
+  .faq-item p code { font-family: var(--mono); font-size: 12px; color: var(--accent-light); background: rgba(120, 105, 255, .1); padding: 1px 5px; border-radius: 5px; }
+
+  /* ---------- download ---------- */
+  .download-section { padding-bottom: 96px; }
+  .download-card { position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 40px; padding: 48px 46px; border-radius: 26px; background: linear-gradient(150deg, #111116 0%, #0B0B0E 55%, #0A0D12 100%); border: 1px solid #2B2B35; overflow: hidden; box-shadow: var(--shadow-lg); }
+  .download-card::before { content: ""; position: absolute; right: -140px; top: -180px; width: 460px; height: 460px; border-radius: 50%; background: radial-gradient(closest-side, rgba(120, 105, 255, .38), transparent); pointer-events: none; }
+  .download-card::after { content: ""; position: absolute; left: 30%; bottom: -220px; width: 480px; height: 360px; border-radius: 50%; background: radial-gradient(closest-side, rgba(56, 189, 248, .16), transparent); pointer-events: none; }
+  .download-copy, .download-side { position: relative; z-index: 1; }
+  .download-copy h2 { margin: 16px 0 14px; font-size: clamp(28px, 3.2vw, 40px); line-height: 1.1; letter-spacing: -.03em; font-weight: 800; }
+  .download-copy > p { color: var(--text-2); font-size: 15.5px; max-width: 540px; }
+  .download-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  .download-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; }
+  .download-facts li { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .045); border: 1px solid var(--border); color: var(--text-2); font-size: 11.5px; }
+  .download-facts li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--emerald); }
+  .download-side { display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+  .dl-card { padding: 20px; border-radius: 16px; background: rgba(5, 5, 7, .62); border: 1px solid var(--border-hi); backdrop-filter: blur(8px); }
+  .dl-tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--emerald-hover); margin-bottom: 8px; }
+  .dl-card h3 { font-size: 18px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 6px; }
+  .dl-card p { color: var(--text-2); font-size: 13px; line-height: 1.6; }
+  .dl-meta { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-soft); color: var(--muted); font-family: var(--mono); font-size: 10.5px; }
+  .dl-note { display: flex; gap: 9px; padding: 12px 14px; border-radius: 12px; background: rgba(245, 184, 75, .07); border: 1px solid rgba(245, 184, 75, .22); color: #D8C9A8; font-size: 11.5px; line-height: 1.55; }
+  .dl-note .icon { width: 16px; height: 16px; color: var(--amber); margin-top: 1px; }
+
+  /* ---------- footer ---------- */
+  .site-footer { border-top: 1px solid rgba(255, 255, 255, .06); padding: 30px 0 36px; background: rgba(5, 5, 6, .6); }
+  .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  .footer-brand { display: flex; align-items: center; gap: 10px; color: var(--text-2); font-size: 13px; }
+  .footer-brand .logo-svg { width: 28px; height: 28px; border-radius: 8px; }
+  .footer-brand strong { color: var(--text); }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: 12.5px; }
+  .footer-links a:hover { color: var(--text); }
+  .footer-meta { color: #63636C; font-size: 12px; }
+
+  /* ---------- animações e revelação ---------- */
+  @keyframes hudPulseFixed {
+    0% { box-shadow: 0 0 0 0 rgba(var(--pulse-rgb), .55); }
+    70% { box-shadow: 0 0 0 7px rgba(var(--pulse-rgb), 0); }
+    100% { box-shadow: 0 0 0 0 rgba(var(--pulse-rgb), 0); }
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+  @keyframes dashDraw {
+    0% { stroke-dashoffset: 260; opacity: .55; }
+    100% { stroke-dashoffset: 0; opacity: 1; }
+  }
+  .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .65s cubic-bezier(.2, .7, .2, 1), transform .65s cubic-bezier(.2, .7, .2, 1); }
+  .js .reveal.in { opacity: 1; transform: none; }
+  .js .reveal.d1 { transition-delay: .08s; }
+  .js .reveal.d2 { transition-delay: .16s; }
+  .js .reveal.d3 { transition-delay: .24s; }
+
+  /* ---------- responsivo (fora simulador) ---------- */
+  @media (max-width: 1020px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 34px; }
+    .hero { padding-top: 52px; }
+    .hero-copy { text-align: left; }
+    .hero-visual { max-width: 720px; width: 100%; margin: 0 auto; }
+    .steps-grid, .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .download-card { grid-template-columns: 1fr; padding: 36px 30px; gap: 26px; }
+  }
+  @media (max-width: 780px) {
+    .container { padding: 0 18px; }
+    .nav { height: 64px; gap: 12px; }
+    .nav-links { display: none; }
+    .nav-cta { margin-left: auto; }
+    .section { padding: 64px 0; }
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .steps-grid, .features-grid { grid-template-columns: 1fr; }
+    .floating-hud { right: 2px; top: 24px; font-size: 10.5px; padding: 7px 10px; }
+    .floating-chip { left: 2px; bottom: 18px; font-size: 10.5px; padding: 7px 10px; }
+    .hero { padding-bottom: 34px; }
+    .hero-copy h1 { font-size: clamp(34px, 9vw, 48px); }
+    .hero-actions .btn-lg { flex: 1 1 100%; }
+  }
+  @media (max-width: 520px) {
+    .mock-grid, .mock-bottom { grid-template-columns: 1fr; }
+    .mock-mini-actions { display: none; }
+    .floating-hud, .floating-chip { display: none; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .stat { padding: 15px 14px; }
+    .stat strong { font-size: 18px; }
+    .download-card { padding: 26px 18px; border-radius: 20px; }
+    .download-actions .btn-lg { flex: 1 1 100%; }
+    .hero-points { font-size: 12px; }
+  }
+
+  /* ---------- simulador / ferramenta de uso ---------- */
+  .sim-section { padding-top: 70px; }
+  .sim-shell { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(300px, .82fr); gap: 18px; align-items: start; }
+  .sim-main { min-width: 0; border-radius: 20px; border: 1px solid #2A2A31; background: #0B0B0D; overflow: hidden; box-shadow: 0 34px 70px -34px rgba(0, 0, 0, .85); }
+  .sim-topbar { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 15px; background: #101013; border-bottom: 1px solid var(--border-soft); }
+  .sim-dots { display: flex; gap: 6px; }
+  .sim-dots span { width: 9px; height: 9px; border-radius: 50%; background: #34343C; }
+  .sim-dots span:nth-child(1) { background: #F45675; opacity: .85; }
+  .sim-dots span:nth-child(2) { background: #F5B84B; opacity: .85; }
+  .sim-dots span:nth-child(3) { background: #19C992; opacity: .85; }
+  .sim-window-title { color: var(--muted); font-size: 11.5px; font-family: var(--mono); margin-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .state-badge { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .05); border: 1px solid var(--border); color: var(--text-2); font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .state-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+  .state-badge[data-state="recording"] { color: #FFB0BC; border-color: rgba(244, 86, 117, .45); background: rgba(244, 86, 117, .12); }
+  .state-badge[data-state="recording"]::before { background: var(--rose-hover); box-shadow: 0 0 8px var(--rose-hover); animation: blink 1s infinite; }
+  .state-badge[data-state="playing"] { color: #93F0D5; border-color: rgba(25, 201, 146, .4); background: rgba(25, 201, 146, .1); }
+  .state-badge[data-state="playing"]::before { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+
+  .demo-screen {
+    --demo-accent: #7869FF;
+    position: relative;
+    min-height: 512px;
+    background:
+      radial-gradient(500px 260px at 82% 0%, color-mix(in srgb, var(--demo-accent) 16%, transparent), transparent 70%),
+      radial-gradient(420px 240px at 0% 100%, rgba(56, 189, 248, .06), transparent 70%),
+      #08080A;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: border-color .2s, box-shadow .2s;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .demo-screen.is-recording { box-shadow: inset 0 0 0 1px rgba(244, 86, 117, .55), inset 0 0 70px -30px rgba(244, 86, 117, .5); }
+  .demo-screen.is-playing { box-shadow: inset 0 0 0 1px rgba(25, 201, 146, .5), inset 0 0 70px -30px rgba(25, 201, 146, .4); }
+  .demo-screen.is-recording .demo-app, .demo-screen.is-playing .demo-app { cursor: crosshair; }
+
+  .demo-hud {
+    --pulse-rgb: 244, 86, 117;
+    position: absolute;
+    top: 11px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100% - 150px);
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(19, 19, 21, .94);
+    border: 1px solid color-mix(in srgb, rgb(var(--pulse-rgb)) 45%, #2A2A31);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .5);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    pointer-events: none;
+    backdrop-filter: blur(8px);
+  }
+  .demo-hud[data-tone="play"] { --pulse-rgb: 25, 201, 146; }
+  .demo-hud .hud-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: rgb(var(--pulse-rgb)); animation: hudPulseFixed 1.4s infinite; --pulse-rgb: inherit; box-shadow: 0 0 8px rgb(var(--pulse-rgb)); }
+  .demo-hud b { color: var(--text); font-weight: 700; }
+  .demo-hud .hud-sep { color: #4D4D57; }
+  .demo-hud #demoHudInfo { color: var(--text-2); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+
+  .failsafe-corner {
+    position: absolute;
+    top: 11px;
+    left: 11px;
+    z-index: 35;
+    width: 34px;
+    height: 34px;
+    border-top: 2px solid rgba(245, 184, 75, .4);
+    border-left: 2px solid rgba(245, 184, 75, .4);
+    border-top-left-radius: 8px;
+    opacity: .7;
+    pointer-events: none;
+    transition: opacity .2s, border-color .2s, box-shadow .2s;
+  }
+  .failsafe-corner span { position: absolute; left: 38px; top: 2px; font-size: 9.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: rgba(245, 184, 75, .72); white-space: nowrap; }
+  .demo-screen.is-playing .failsafe-corner { opacity: 1; border-color: var(--amber); box-shadow: -2px -2px 16px -2px rgba(245, 184, 75, .45); animation: cornerGlow 1.6s ease-in-out infinite; }
+  .demo-screen.is-playing .failsafe-corner span { color: var(--amber); }
+  @keyframes cornerGlow { 50% { border-color: #FFD58A; box-shadow: -2px -2px 22px 0 rgba(245, 184, 75, .65); } }
+
+  .demo-app { padding: 54px 18px 18px; display: flex; flex-direction: column; gap: 13px; }
+  .demo-app-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 2px; }
+  .demo-brand { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 700; letter-spacing: -.01em; color: var(--text); }
+  .demo-brand .logo-svg { width: 24px; height: 24px; border-radius: 7px; }
+  .demo-brand small { font-size: 10.5px; font-weight: 500; color: var(--muted); margin-left: 2px; }
+  .demo-clock { font-family: var(--mono); font-size: 12px; color: var(--text-2); padding: 4px 9px; border-radius: 8px; background: rgba(255, 255, 255, .04); border: 1px solid var(--border-soft); }
+  .demo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .demo-card { background: rgba(17, 17, 20, .86); border: 1px solid var(--border); border-radius: 14px; padding: 14px; min-width: 0; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 26px -18px rgba(0, 0, 0, .8); }
+  .demo-card-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .demo-card-title .hint { font-size: 10px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #6B6B75; }
+  .demo-counter { font-size: 34px; font-weight: 800; letter-spacing: -.03em; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+  .demo-counter.bump { animation: counterBump .22s ease; }
+  @keyframes counterBump { 40% { transform: translateY(-2px) scale(1.06); color: var(--demo-accent); } }
+  .demo-row { display: flex; gap: 7px; flex-wrap: wrap; }
+  .demo-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; padding: 7px 11px; border-radius: 9px; border: 1px solid var(--border-hi); background: #17171B; color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s, transform .1s; }
+  .demo-btn:hover { background: #202026; }
+  .demo-btn:active { transform: scale(.97); }
+  .demo-btn.accent { background: color-mix(in srgb, var(--demo-accent) 22%, #151519); border-color: color-mix(in srgb, var(--demo-accent) 60%, transparent); color: #fff; }
+  .demo-btn.accent:hover { background: color-mix(in srgb, var(--demo-accent) 34%, #151519); }
+  .demo-btn.ghost { background: transparent; color: var(--text-2); border-color: var(--border); font-weight: 600; }
+  .demo-btn.ghost:hover { background: rgba(255, 255, 255, .05); }
+  .swatches { display: flex; gap: 10px; align-items: center; padding: 2px 0; }
+  .swatch { width: 30px; height: 30px; padding: 0; border-radius: 10px; border: 2px solid transparent; background: var(--sw); cursor: pointer; position: relative; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .25); transition: transform .12s, border-color .12s; }
+  .swatch:hover { transform: translateY(-2px); }
+  .swatch.active { border-color: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--sw) 35%, transparent); }
+  .demo-note { font-size: 11.5px; color: var(--text-2); line-height: 1.45; min-height: 32px; padding: 7px 9px; border-radius: 9px; background: rgba(255, 255, 255, .035); border: 1px solid var(--border-soft); border-left: 3px solid var(--demo-accent); }
+  .check-list { display: flex; flex-direction: column; gap: 5px; }
+  .check-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px 8px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--text-2); font-size: 12px; text-align: left; cursor: pointer; transition: background .15s, color .15s; }
+  .check-item:hover { background: rgba(255, 255, 255, .045); color: var(--text); }
+  .check-box { width: 17px; height: 17px; flex: none; border-radius: 5px; border: 1.5px solid #464651; background: rgba(0, 0, 0, .25); display: grid; place-items: center; transition: background .15s, border-color .15s; }
+  .check-box::after { content: ""; width: 9px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translateY(-1px) scale(0); transition: transform .15s; }
+  .check-item.checked { color: var(--text); }
+  .check-item.checked .check-box { background: var(--demo-accent); border-color: var(--demo-accent); }
+  .check-item.checked .check-box::after { transform: rotate(-45deg) translateY(-1px) scale(1); }
+  .demo-scroll { height: 128px; overflow-y: auto; overflow-x: hidden; border-radius: 10px; border: 1px solid var(--border-soft); background: rgba(5, 5, 7, .6); padding: 4px; display: flex; flex-direction: column; gap: 4px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--demo-accent) 55%, #333) transparent; cursor: default !important; }
+  .demo-scroll::-webkit-scrollbar { width: 7px; }
+  .demo-scroll::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--demo-accent) 55%, #333); border-radius: 99px; }
+  .scroll-item { flex: none; padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, .035); border: 1px solid transparent; font-size: 11.5px; color: var(--text-2); display: flex; align-items: center; gap: 8px; }
+  .scroll-item b { color: var(--demo-accent); font-family: var(--mono); font-size: 10.5px; font-weight: 700; }
+  .scroll-item:nth-child(even) { background: rgba(255, 255, 255, .02); }
+
+  .macro-cursor { position: absolute; left: 0; top: 0; z-index: 45; display: flex; align-items: flex-start; gap: 3px; pointer-events: none; will-change: transform; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); }
+  .macro-cursor svg { display: block; width: 25px; height: 25px; margin: -2px 0 0 -4px; flex: none; transition: transform .07s ease; transform-origin: 4px 3px; }
+  .macro-cursor.pressed svg { transform: scale(.8); }
+  .macro-cursor span { margin-top: 15px; padding: 2px 7px; border-radius: 7px; background: var(--accent); border: 1px solid rgba(255, 255, 255, .28); color: #fff; font-size: 9.5px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; box-shadow: 0 6px 14px -4px rgba(0, 0, 0, .6); }
+
+  .fx-layer { position: absolute; inset: 0; z-index: 42; pointer-events: none; overflow: hidden; }
+  .fx-ripple { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2px solid var(--amber); box-shadow: 0 0 12px rgba(245, 184, 75, .5); animation: fxRipple .55s ease-out forwards; }
+  .fx-ripple.right { border-color: var(--rose-hover); box-shadow: 0 0 12px rgba(244, 86, 117, .5); }
+  .fx-ripple.middle { border-color: var(--cyan); box-shadow: 0 0 12px rgba(56, 189, 248, .5); }
+  @keyframes fxRipple { 0% { transform: scale(.45); opacity: 1; } 100% { transform: scale(3.4); opacity: 0; } }
+  .fx-scroll { position: absolute; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 7px; background: rgba(56, 189, 248, .16); border: 1px solid rgba(56, 189, 248, .55); color: #BAE6FD; font-size: 12px; font-weight: 700; animation: fxScroll .65s ease-out forwards; }
+  @keyframes fxScroll { 0% { transform: translateY(0) scale(.7); opacity: 0; } 25% { opacity: 1; transform: translateY(0) scale(1); } 100% { transform: translateY(var(--drift, -10px)) scale(1); opacity: 0; } }
+
+  .demo-toast { position: absolute; left: 50%; bottom: 14px; z-index: 46; transform: translate(-50%, 10px); max-width: calc(100% - 28px); padding: 9px 15px; border-radius: 11px; background: rgba(17, 17, 20, .96); border: 1px solid var(--border-hi); color: var(--text); font-size: 12px; font-weight: 600; text-align: center; box-shadow: 0 14px 30px -10px rgba(0, 0, 0, .7); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .demo-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .demo-toast[data-kind="success"] { border-color: rgba(25, 201, 146, .45); color: #A6F4DC; }
+  .demo-toast[data-kind="rec"] { border-color: rgba(244, 86, 117, .5); color: #FFB9C3; }
+  .demo-toast[data-kind="warn"] { border-color: rgba(245, 184, 75, .5); color: #F8D99B; }
+  .demo-toast[data-kind="info"] { border-color: rgba(56, 189, 248, .4); color: #BAE6FD; }
+  .demo-toast[data-kind="error"] { border-color: rgba(244, 86, 117, .55); color: #FFB0BC; }
+
+  /* controles do simulador */
+  .sim-transport { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 14px 16px; background: #0E0E11; }
+  .transport-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .transport-actions .btn { padding: 10px 14px; font-size: 13px; border-radius: 11px; }
+  .transport-actions .btn kbd, .btn-kbd { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 6px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(255, 255, 255, .16); color: inherit; font-family: var(--mono); font-size: 10px; font-weight: 700; line-height: 1.2; opacity: .9; }
+  .transport-actions .btn-rec kbd { background: rgba(0, 0, 0, .26); border-color: rgba(255, 255, 255, .26); }
+  .transport-actions .btn-play kbd { display: none; }
+  .transport-meta { margin-left: auto; min-width: 0; max-width: 100%; color: var(--muted); font-size: 12px; line-height: 1.45; text-align: right; }
+  .transport-meta b { color: var(--text-2); font-weight: 600; }
+  .sim-footnote { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; padding: 13px 16px; border-radius: 14px; border: 1px solid var(--border-soft); background: rgba(255, 255, 255, .022); color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+  .sim-footnote .icon { width: 17px; height: 17px; color: var(--cyan); margin-top: 2px; }
+  .sim-footnote b { color: var(--text-2); font-weight: 600; }
+
+  .sim-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .sim-card { border-radius: 18px; border: 1px solid #26262C; background: #0C0C0E; padding: 18px; box-shadow: 0 24px 50px -34px rgba(0, 0, 0, .8); }
+  .sim-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .sim-card-head h3 { font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; }
+  .sim-card-head span { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+  .sim-card-sub { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  .sim-field { padding: 13px 0 2px; margin-top: 12px; border-top: 1px solid var(--border-soft); }
+  .sim-field-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .sim-field-label b { display: block; font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .sim-field-label small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+  .sim-field-value { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent-light); background: rgba(120, 105, 255, .1); border: 1px solid rgba(120, 105, 255, .25); padding: 3px 8px; border-radius: 8px; white-space: nowrap; flex: none; }
+  .stepper { display: inline-flex; align-items: center; flex: none; border-radius: 11px; border: 1px solid var(--border-hi); background: #08080A; overflow: hidden; }
+  .stepper-btn { width: 34px; height: 34px; border: 0; background: transparent; color: var(--text-2); font-size: 17px; font-weight: 600; line-height: 1; cursor: pointer; display: grid; place-items: center; transition: background .15s, color .15s; }
+  .stepper-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .08); color: var(--text); }
+  .stepper-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .stepper-input { width: 52px; height: 34px; border: 0; border-left: 1px solid var(--border-soft); border-right: 1px solid var(--border-soft); background: transparent; color: var(--text); text-align: center; font-family: var(--mono); font-weight: 700; font-size: 13px; -webkit-appearance: none; appearance: textfield; -moz-appearance: textfield; outline: none; }
+  .stepper-input::-webkit-outer-spin-button, .stepper-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .stepper-input:focus-visible { box-shadow: inset 0 0 0 2px var(--cyan); }
+  .stepper-input:disabled { opacity: .45; cursor: not-allowed; }
+
+  input[type="range"].sim-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 24px; margin: 0; background: transparent; cursor: pointer; --fill: 50%; }
+  input[type="range"].sim-range:disabled { opacity: .45; cursor: not-allowed; }
+  input[type="range"].sim-range::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--accent) 0%, var(--accent-hover) var(--fill), #26262C var(--fill)); }
+  input[type="range"].sim-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 0 0 4px rgba(120, 105, 255, .32), 0 4px 10px rgba(0, 0, 0, .55); transition: box-shadow .15s, transform .15s; }
+  input[type="range"].sim-range:hover::-webkit-slider-thumb { box-shadow: 0 0 0 5px rgba(120, 105, 255, .42), 0 4px 12px rgba(0, 0, 0, .6); }
+  input[type="range"].sim-range::-moz-range-track { height: 6px; border-radius: 99px; background: #26262C; }
+  input[type="range"].sim-range::-moz-range-progress { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-hover)); }
+  input[type="range"].sim-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 0 0 4px rgba(120, 105, 255, .32), 0 4px 10px rgba(0, 0, 0, .55); }
+  .speed-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .speed-chip { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255, 255, 255, .03); color: var(--text-2); font-size: 12px; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+  .speed-chip:hover:not(:disabled) { border-color: var(--border-hi); color: var(--text); }
+  .speed-chip.active { background: rgba(120, 105, 255, .18); border-color: rgba(120, 105, 255, .55); color: var(--accent-light); }
+  .speed-chip:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* macro atual */
+  .event-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+  .event-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .04); border: 1px solid var(--border-soft); color: var(--text-2); font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .event-pill b { color: var(--text); font-family: var(--mono); font-size: 11px; }
+  .event-list { display: flex; flex-direction: column; gap: 5px; margin-top: 11px; max-height: 208px; overflow-y: auto; padding-right: 3px; scrollbar-width: thin; scrollbar-color: #3A3A40 transparent; }
+  .event-list::-webkit-scrollbar { width: 6px; }
+  .event-list::-webkit-scrollbar-thumb { background: #3A3A40; border-radius: 99px; }
+  .event-row { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 9px; background: rgba(255, 255, 255, .028); border: 1px solid var(--border-soft); font-size: 12px; flex: none; }
+  .event-idx { font-family: var(--mono); font-size: 10px; color: var(--muted); min-width: 20px; }
+  .event-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--amber); }
+  .event-dot.right { background: var(--rose-hover); }
+  .event-dot.middle { background: var(--cyan); }
+  .event-dot.scroll { border-radius: 2px; background: var(--purple); transform: rotate(45deg); }
+  .event-name { font-weight: 600; color: var(--text); white-space: nowrap; }
+  .event-meta { margin-left: auto; color: var(--muted); font-family: var(--mono); font-size: 10.5px; white-space: nowrap; }
+  .event-empty { display: flex; flex-direction: column; align-items: center; gap: 5px; margin-top: 11px; padding: 20px 14px; text-align: center; color: var(--muted); font-size: 12.5px; line-height: 1.5; border: 1px dashed var(--border); border-radius: 12px; background: rgba(255, 255, 255, .015); }
+  .event-empty b { color: var(--text-2); font-weight: 600; font-size: 13px; }
+
+  /* presets de exemplo */
+  .preset-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .sim-preset { display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 11px; border-radius: 12px; border: 1px solid var(--border-soft); background: rgba(255, 255, 255, .022); color: var(--text); text-align: left; cursor: pointer; transition: border-color .15s, background .15s, transform .15s; }
+  .sim-preset:hover:not(:disabled) { border-color: color-mix(in srgb, var(--tone, #7869FF) 55%, var(--border)); background: color-mix(in srgb, var(--tone, #7869FF) 8%, transparent); transform: translateY(-1px); }
+  .sim-preset:disabled { opacity: .48; cursor: not-allowed; }
+  .sim-preset.active { border-color: color-mix(in srgb, var(--tone, #7869FF) 65%, transparent); background: color-mix(in srgb, var(--tone, #7869FF) 12%, transparent); }
+  .sim-preset-icon { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 9px; background: color-mix(in srgb, var(--tone, #7869FF) 16%, #141417); color: var(--tone, #7869FF); border: 1px solid color-mix(in srgb, var(--tone, #7869FF) 30%, transparent); font-family: var(--mono); font-size: 13px; font-weight: 800; }
+  .sim-preset-text { min-width: 0; flex: 1; }
+  .sim-preset-text b { display: block; font-size: 13px; font-weight: 600; line-height: 1.25; }
+  .sim-preset-text small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+  .sim-preset-go { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; letter-spacing: .05em; text-transform: uppercase; }
+  .sim-preset:hover:not(:disabled) .sim-preset-go, .sim-preset.active .sim-preset-go { color: var(--tone, #8D82FF); }
+
+  /* extras compartilhados */
+  .floating-chip b { color: var(--text); font-weight: 700; }
+  .floating-chip .sep { color: #4B4B55; }
+  .nav-test { display: none; }
+  main section[id], footer[id] { scroll-margin-top: 86px; }
+  .site-header.scrolled { background: rgba(5, 5, 6, .9); box-shadow: 0 12px 30px -20px rgba(0, 0, 0, .9); }
+  .hero-actions .btn, .download-actions .btn { text-decoration: none; }
+
+  @media (max-width: 1020px) {
+    .sim-shell { grid-template-columns: 1fr; }
+    .sim-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    .sim-side .sim-card:first-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 780px) {
+    .nav-test { display: inline-flex; }
+    .transport-meta { margin-left: 0; text-align: left; flex-basis: 100%; }
+    .demo-screen { min-height: 480px; }
+    .floating-chip, .floating-hud { display: none; }
+    .mock-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 700px) {
+    .sim-side { grid-template-columns: 1fr; }
+    .sim-side .sim-card:first-child { grid-column: auto; }
+  }
+  @media (max-width: 560px) {
+    .demo-app { padding: 50px 12px 14px; gap: 10px; }
+    .demo-grid { grid-template-columns: 1fr; }
+    .demo-card { padding: 12px; }
+    .demo-hud { top: 8px; padding: 6px 11px; font-size: 11px; max-width: calc(100% - 128px); }
+    .failsafe-corner { top: 7px; left: 7px; width: 28px; height: 28px; }
+    .failsafe-corner span { left: 32px; font-size: 8.5px; }
+    .demo-clock { font-size: 11px; padding: 3px 7px; }
+    .transport-actions .btn { flex: 1 1 auto; }
+    .transport-actions .btn-ghost { flex: 0 1 auto; }
+    .sim-main { border-radius: 16px; }
+    .sim-topbar { padding: 0 12px; }
+    .sim-window-title { font-size: 10.5px; }
+    .demo-scroll { height: 112px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .floating-hud, .floating-chip, .mock-map-path { animation: none; }
+    .js .reveal { opacity: 1; transform: none; transition: none; }
+  }
+
+  /* ---------- ajustes finais ---------- */
+  html { scroll-padding-top: 88px; }
+  .nav-cta { display: flex; align-items: center; gap: 8px; }
+  .step-tag { flex-wrap: wrap; }
+  .demo-toast { white-space: normal; width: max-content; line-height: 1.4; padding: 9px 14px; }
+  .btn-play .icon, .btn-rec .icon, .btn-stop .icon, .btn-ghost .icon { width: 15px; height: 15px; }
+  .transport-actions .btn { gap: 7px; }
+  .floating-hud b, .floating-chip b { font-weight: 700; }
+  .mock-brand strong, .mock-preset b { letter-spacing: -.01em; }
+  .sim-preset-icon { line-height: 1; }
+  .event-empty span { max-width: 230px; }
+  .hero-copy .eyebrow.reveal, .section-head .eyebrow.reveal { align-self: flex-start; }
+  .section-head .eyebrow.reveal { align-self: center; }
+  @media (max-width: 780px) {
+    .mock-bottom { grid-template-columns: 1fr; }
+    .hero-visual { padding: 8px 0; }
+  }
+  @media (max-width: 600px) {
+    .nav { gap: 8px; }
+    .brand { gap: 7px; font-size: 15px; white-space: nowrap; }
+    .brand .logo-svg { width: 30px; height: 30px; border-radius: 9px; }
+    .nav-cta { gap: 6px; }
+    .nav-cta .btn { padding: 8px 10px; gap: 6px; font-size: 12px; }
+    .nav-cta .nav-test { padding: 8px 9px; }
+    .nav-cta .btn .icon { width: 14px; height: 14px; }
+    .floating-chip { display: none; }
+  }
+  @media (max-width: 440px) {
+    .mock-grid { grid-template-columns: 1fr; }
+    .demo-brand { white-space: nowrap; }
+    .demo-brand small { display: none; }
+  }
+  @media (max-width: 370px) {
+    .nav-cta .nav-test { display: none; }
+  }
+</style>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8D82FF"/>
+      <stop offset="1" stop-color="#6555E8"/>
+    </linearGradient>
+  </defs>
+  <symbol id="logo-mark" viewBox="0 0 48 48">
+    <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#logo-grad)"/>
+    <rect x="2.6" y="2.6" width="42.8" height="42.8" rx="12.4" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.2"/>
+    <rect x="16.5" y="10.5" width="15" height="26" rx="7.5" fill="none" stroke="#FFFFFF" stroke-width="2.3"/>
+    <path d="M24 11v8" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
+    <rect x="22.4" y="15.4" width="3.2" height="6" rx="1.6" fill="#FFFFFF"/>
+    <circle cx="37" cy="11" r="4.4" fill="#38BDF8" stroke="#0B0B0C" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="i-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.1v13.8L19.2 12z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-clear" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10.6m0 0l-4.2-4.2M12 14.6l4.2-4.2M5 19.2h14"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m0 0l-5.8-5.8M19 12l-5.8 5.8"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2.8" y="4.4" width="18.4" height="12.2" rx="2.2"/><path d="M8.4 20h7.2M12 16.6V20"/><path d="M13.6 9.4l2.2 2.2m0 0v-2m0 2h-2" opacity=".75"/></symbol>
+  <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="6.6" y="2.9" width="10.8" height="18.2" rx="5.4"/><path d="M12 3.4v6"/><path d="M12 12.6v1.8"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.4 15.8a8 8 0 1 1 15.2 0"/><path d="M12 14l3.4-3.6"/><circle cx="12" cy="14.4" r="1.5" fill="currentColor" stroke="none"/><path d="M5 19.2h14"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.1l7.2 2.8v5.5c0 4.4-3 7.7-7.2 9.5-4.2-1.8-7.2-5.1-7.2-9.5V5.9z"/><path d="M8.9 12.2l2.2 2.2 4.1-4.3"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.4 7.6a2 2 0 0 1 2-2h4.2l2 2.2h7a2 2 0 0 1 2 2v7.6a2 2 0 0 1-2 2H5.4a2 2 0 0 1-2-2z"/><path d="M3.8 10.4h16.4" opacity=".6"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13.2 3.2L5.4 13.4h5.8l-.9 7.4 8-10.4h-5.9z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M12 11v5.4M12 7.7v.4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4.3l8.6 15H3.4z"/><path d="M12 10.2v4.2M12 17.1v.4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3 2"/></symbol>
+</svg>
+
+<header class="site-header" id="topo">
+  <div class="container nav">
+    <a class="brand" href="#topo" aria-label="Macro Mouse — início">
+      <svg class="logo-svg" aria-hidden="true"><use href="#logo-mark"/></svg>
+      <span>Macro Mouse</span>
+    </a>
+    <nav class="nav-links" aria-label="Navegação principal">
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#simulador">Simulador</a>
+      <a href="#recursos">Recursos</a>
+      <a href="#faq">Perguntas</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost btn-sm nav-test" href="#simulador">Testar</a>
+      <a class="btn btn-primary" href="#download">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+        Baixar grátis
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============================== HERO ============================== -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow reveal"><span class="dot"></span>Versão 1.0 · Windows 10 e 11</span>
+        <h1 id="heroTitle" class="reveal d1">Macros de mouse com <span class="grad-text">precisão total</span>, em qualquer tela.</h1>
+        <p class="lead reveal d2">Grave cliques, movimentos e rolagens onde quiser e reproduza exatamente como aconteceram — inclusive em vários monitores, com escalas de tela diferentes. Atalhos globais, presets reutilizáveis e fail-safe incluídos.</p>
+        <div class="hero-actions reveal d3">
+          <a class="btn btn-primary btn-lg" href="#download">
+            <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+            <span class="btn-stack"><span>Baixar instalador</span><span class="btn-sub">Windows 10/11 · 16,2 MB</span></span>
+          </a>
+          <a class="btn btn-secondary btn-lg" href="#simulador">
+            <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>
+            <span class="btn-stack"><span>Testar simulador</span><span class="btn-sub">Ferramenta interativa · sem instalar</span></span>
+          </a>
+        </div>
+        <ul class="hero-points reveal d3">
+          <li>Vários monitores e DPI misto</li>
+          <li>Reprodução nativa Win32</li>
+          <li>Presets em JSON</li>
+          <li>Funciona offline</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual reveal d1">
+        <div class="floating-hud" aria-hidden="true"><span class="pulse-dot rose"></span><b>Gravando</b><span class="sep">·</span>12 eventos<span class="sep">·</span>F9 para parar</div>
+        <div class="app-mock" aria-hidden="true">
+          <div class="mock-titlebar">
+            <svg class="logo-svg"><use href="#logo-mark"/></svg>
+            <span>Macro Mouse</span>
+            <div class="mock-winbtns"><span>—</span><span>□</span><span>✕</span></div>
+          </div>
+          <div class="mock-app">
+            <div class="mock-head">
+              <div class="mock-brand">
+                <svg class="logo-svg"><use href="#logo-mark"/></svg>
+                <div><strong>Macro Mouse</strong><span>Gravador e reprodutor de macros</span></div>
+              </div>
+            </div>
+            <div class="mock-grid">
+              <div class="mock-panel">
+                <div class="mock-panel-head"><strong>Presets</strong><span class="mock-count">3</span></div>
+                <div class="mock-search">Buscar presets...</div>
+                <div class="mock-preset active"><span class="mock-dot" style="--c:#8D82FF">↗</span><div><b>Preencher planilha</b><small>34 eventos · 12,4 s</small></div></div>
+                <div class="mock-preset"><span class="mock-dot" style="--c:#38BDF8">↻</span><div><b>Renovar relatório</b><small>21 eventos · 8,1 s</small></div></div>
+                <div class="mock-preset"><span class="mock-dot" style="--c:#F472B6">✦</span><div><b>Lote de e-mails</b><small>18 eventos · 6,7 s</small></div></div>
+                <div class="mock-mini-actions"><span>Carregar preset</span><span>Excluir</span></div>
+              </div>
+              <div class="mock-panel">
+                <div class="mock-panel-head"><strong>Pré-visualização</strong><span class="mock-tabs"><i class="active">Mapa</i><i>Eventos</i></span></div>
+                <div class="mock-map-wrap">
+                  <svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                      <linearGradient id="mockMapPath" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#38BDF8"/><stop offset=".5" stop-color="#7869FF"/><stop offset="1" stop-color="#F472B6"/>
+                      </linearGradient>
+                    </defs>
+                    <g stroke="rgba(255,255,255,.055)" stroke-width="1" fill="none">
+                      <path d="M0 34h320M0 68h320M0 102h320M0 136h320M40 0v170M80 0v170M120 0v170M160 0v170M200 0v170M240 0v170M280 0v170"/>
+                    </g>
+                    <path class="mock-map-path" d="M34 138 C 58 132, 70 96, 96 92 S 136 62, 160 68 S 204 104, 226 84 S 262 42, 284 44" fill="none" stroke="url(#mockMapPath)" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle cx="34" cy="138" r="4.2" fill="#19C992"/>
+                    <circle cx="34" cy="138" r="9" fill="none" stroke="rgba(25,201,146,.4)" stroke-width="1.4"/>
+                    <circle cx="96" cy="92" r="4" fill="#0B0B0D" stroke="#F5B84B" stroke-width="2.2"/>
+                    <circle cx="160" cy="68" r="4" fill="#0B0B0D" stroke="#F5B84B" stroke-width="2.2"/>
+                    <circle cx="226" cy="84" r="11" fill="none" stroke="rgba(56,189,248,.28)" stroke-width="1.2"/>
+                    <circle cx="226" cy="84" r="4" fill="#0B0B0D" stroke="#38BDF8" stroke-width="2.2"/>
+                    <rect x="280" y="40" width="8" height="8" rx="2" fill="#C4B5FD" transform="rotate(45 284 44)"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div class="mock-bottom">
+              <div class="mock-actions">
+                <span class="mock-btn rec">● Gravar macro · F8</span>
+                <span class="mock-btn play">▶ Reproduzir</span>
+                <span class="mock-btn">✕ Limpar</span>
+                <span class="mock-btn">▣ Salvar preset</span>
+              </div>
+              <div class="mock-settings-row">
+                <div class="mock-setting"><small>Repetições</small><b>5</b></div>
+                <div class="mock-setting wide"><small>Velocidade</small><b>1,25x</b><span class="mock-slider"><i></i></span></div>
+                <div class="mock-setting"><small>Pausa</small><b>1,0 s</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="floating-chip" aria-hidden="true"><span class="pulse-dot emerald"></span><b>Reproduzindo</b><span class="sep">·</span>Repetição 2 de 5</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== STATS ============================== -->
+  <section class="stats-strip" aria-label="Destaques">
+    <div class="container">
+      <div class="stats-grid reveal">
+        <div class="stat"><strong><em>100%</em> físico</strong><span>Coordenadas em pixels reais, mesmo com escalas de DPI diferentes entre monitores.</span></div>
+        <div class="stat"><strong>0,25x–3x</strong><span>Velocidade de reprodução ajustável, com atalhos rápidos de 0,5x a 2x.</span></div>
+        <div class="stat"><strong>F8 / F9</strong><span>Atalhos globais para gravar e para interromper de qualquer janela.</span></div>
+        <div class="stat"><strong>∞ ciclos</strong><span>Repetições de 1 a 9.999 ou infinitas, com pausa configurável entre ciclos.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== COMO FUNCIONA ============================== -->
+  <section class="section" id="como-funciona" aria-labelledby="comoTitle">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow"><span class="dot"></span>Como funciona</span>
+        <h2 id="comoTitle">Três passos entre você e a <span class="grad-text">tarefa repetitiva pronta</span></h2>
+        <p>Sem programação e sem plugins: grave uma vez, ajuste o ritmo e deixe o Macro Mouse repetir.</p>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card reveal" style="--step-glow: rgba(244, 86, 117, .22)">
+          <span class="step-num" aria-hidden="true">01</span>
+          <div class="icon-box tone-rose"><svg class="icon" aria-hidden="true"><use href="#i-record"/></svg></div>
+          <h3>Grave com F8</h3>
+          <p>Pressione F8 (ou clique em Gravar macro) e faça o que costuma fazer. O Macro Mouse captura movimentos, cliques com botão esquerdo, direito e meio e rolagens verticais e horizontais.</p>
+          <span class="step-tag"><kbd>F8</kbd> inicia a gravação em qualquer janela</span>
+        </article>
+        <article class="step-card reveal d1" style="--step-glow: rgba(25, 201, 146, .2)">
+          <span class="step-num" aria-hidden="true">02</span>
+          <div class="icon-box tone-emerald"><svg class="icon" aria-hidden="true"><use href="#i-gauge"/></svg></div>
+          <h3>Ajuste o ritmo</h3>
+          <p>Escolha quantas repetições quer (0 = infinito), a velocidade de 0,25x a 3x e a pausa entre ciclos. Depois é só reproduzir e acompanhar pelo HUD flutuante.</p>
+          <span class="step-tag"><kbd>F9</kbd> interrompe gravação e reprodução</span>
+        </article>
+        <article class="step-card reveal d2" style="--step-glow: rgba(56, 189, 248, .2)">
+          <span class="step-num" aria-hidden="true">03</span>
+          <div class="icon-box tone-cyan"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg></div>
+          <h3>Salve e reutilize</h3>
+          <p>Guarde a macro como preset na biblioteca, encontre pelo nome na busca e carregue quando precisar. Os presets ficam em arquivos JSON na pasta do usuário.</p>
+          <span class="step-tag"><kbd>Ctrl</kbd> + <kbd>S</kbd> salva · <kbd>Ctrl</kbd> + <kbd>L</kbd> carrega</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SIMULADOR ============================== -->
+  <section class="section sim-section" id="simulador" aria-labelledby="simTitle">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow"><span class="dot"></span>Ferramenta de uso</span>
+        <h2 id="simTitle">Experimente o Macro Mouse <span class="grad-text">sem instalar</span></h2>
+        <p>Grave uma sequência na tela abaixo, reproduza em velocidade real e veja como o app lida com cliques, rolagens, repetições e o fail-safe. Tudo acontece dentro desta página.</p>
+      </div>
+
+      <div class="sim-shell reveal">
+        <div class="sim-main">
+          <div class="sim-topbar">
+            <div class="sim-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span class="sim-window-title">MacroMouse.exe — simulador interativo</span>
+            <span class="state-badge" id="simState" data-state="idle">Ocioso</span>
+          </div>
+
+          <div class="demo-screen" id="demoScreen" data-state="idle">
+            <div class="failsafe-corner" aria-hidden="true"><span>Fail-safe</span></div>
+            <div class="demo-hud" id="demoHud" data-tone="rec" hidden>
+              <span class="hud-dot" aria-hidden="true"></span>
+              <b id="demoHudTitle">Gravando</b><span class="hud-sep">·</span><span id="demoHudInfo">0 eventos · F9 para parar</span>
+            </div>
+
+            <div class="demo-app" id="demoApp">
+              <div class="demo-app-head">
+                <div class="demo-brand">
+                  <svg class="logo-svg" aria-hidden="true"><use href="#logo-mark"/></svg>
+                  <span>Macro Mouse</span><small>tela de demonstração</small>
+                </div>
+                <span class="demo-clock" id="demoClock" aria-label="Tempo decorrido">00:00.0</span>
+              </div>
+
+              <div class="demo-grid">
+                <div class="demo-card">
+                  <div class="demo-card-title"><span>Contador</span><span class="hint">clique para testar</span></div>
+                  <div class="demo-counter" id="demoCounter" aria-live="polite">0</div>
+                  <div class="demo-row">
+                    <button type="button" class="demo-btn accent" data-delta="1">+1</button>
+                    <button type="button" class="demo-btn" data-delta="5">+5</button>
+                    <button type="button" class="demo-btn" data-delta="10">+10</button>
+                    <button type="button" class="demo-btn ghost" data-delta="-1" aria-label="Subtrair 1">−1</button>
+                    <button type="button" class="demo-btn ghost" data-reset>Zerar</button>
+                  </div>
+                  <div class="swatches" role="group" aria-label="Cor de destaque">
+                    <button type="button" class="swatch active" style="--sw:#7869FF" data-accent="#7869FF" aria-label="Destaque roxo" aria-pressed="true"></button>
+                    <button type="button" class="swatch" style="--sw:#38BDF8" data-accent="#38BDF8" aria-label="Destaque ciano" aria-pressed="false"></button>
+                    <button type="button" class="swatch" style="--sw:#19C992" data-accent="#19C992" aria-label="Destaque esmeralda" aria-pressed="false"></button>
+                    <button type="button" class="swatch" style="--sw:#F472B6" data-accent="#F472B6" aria-label="Destaque rosa" aria-pressed="false"></button>
+                    <button type="button" class="swatch" style="--sw:#F5B84B" data-accent="#F5B84B" aria-label="Destaque âmbar" aria-pressed="false"></button>
+                  </div>
+                  <div class="demo-note" id="demoNote">Clique nos botões ou role a lista ao lado — depois grave e reproduza para ver o resultado.</div>
+                </div>
+
+                <div class="demo-card">
+                  <div class="demo-card-title"><span>Checklist</span><span class="hint">alterna ao clicar</span></div>
+                  <div class="check-list" id="checkList">
+                    <button type="button" class="check-item checked" aria-pressed="true"><span class="check-box" aria-hidden="true"></span>Abrir o Macro Mouse</button>
+                    <button type="button" class="check-item checked" aria-pressed="true"><span class="check-box" aria-hidden="true"></span>Definir repetições e velocidade</button>
+                    <button type="button" class="check-item" aria-pressed="false"><span class="check-box" aria-hidden="true"></span>Salvar o preset na biblioteca</button>
+                    <button type="button" class="check-item" aria-pressed="false"><span class="check-box" aria-hidden="true"></span>Reproduzir com fail-safe armado</button>
+                  </div>
+                  <div class="demo-card-title" style="margin-top:2px"><span>Rolagem</span><span class="hint">role aqui dentro</span></div>
+                  <div class="demo-scroll" id="demoScroll" tabindex="0" role="region" aria-label="Lista rolável de exemplo">
+                    <div class="scroll-item"><b>01</b> Movimento registrado no monitor principal</div>
+                    <div class="scroll-item"><b>02</b> Clique esquerdo em coordenadas físicas</div>
+                    <div class="scroll-item"><b>03</b> Rolagem vertical para baixo</div>
+                    <div class="scroll-item"><b>04</b> Clique direito sem menu de contexto</div>
+                    <div class="scroll-item"><b>05</b> Rolagem horizontal para a direita</div>
+                    <div class="scroll-item"><b>06</b> Pausa configurada entre repetições</div>
+                    <div class="scroll-item"><b>07</b> Fail-safe armado no canto superior esquerdo</div>
+                    <div class="scroll-item"><b>08</b> Botões pressionados liberados ao parar</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+            <div class="macro-cursor" id="macroCursor" hidden aria-hidden="true">
+              <svg viewBox="0 0 26 28" aria-hidden="true"><path d="M5 2.5L5 22.2L10.2 17.4L13.7 25.4L16.9 23.9L13.4 16.2L20.4 16.2Z" fill="#F5F5F7" stroke="#0B0B0D" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              <span id="cursorLabel">Clique</span>
+            </div>
+            <div class="demo-toast" id="demoToast" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="sim-transport">
+            <div class="transport-actions">
+              <button type="button" class="btn btn-rec" id="btnRecord" aria-label="Gravar macro (F8)">
+                <svg class="icon" aria-hidden="true"><use href="#i-record"/></svg>
+                <span id="btnRecordLabel">Gravar macro</span>
+                <kbd>F8</kbd>
+              </button>
+              <button type="button" class="btn btn-play" id="btnPlay" aria-label="Reproduzir macro">
+                <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>
+                <span id="btnPlayLabel">Reproduzir</span>
+              </button>
+              <button type="button" class="btn btn-stop" id="btnStop" aria-label="Parar (F9)" disabled>
+                <svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg>
+                <span id="btnStopLabel">Parar</span>
+                <kbd>F9</kbd>
+              </button>
+              <button type="button" class="btn btn-ghost" id="btnClear" aria-label="Limpar macro" disabled>
+                <svg class="icon" aria-hidden="true"><use href="#i-clear"/></svg>
+                Limpar
+              </button>
+            </div>
+            <div class="transport-meta" id="transportHint" aria-live="polite">Grave uma macro ou carregue um preset de exemplo para começar.</div>
+          </div>
+        </div>
+
+        <!-- placeholder side -->
+        <aside class="sim-side" aria-label="Controles do simulador">
+          <div class="sim-card">
+            <div class="sim-card-head"><h3>Ajustes de reprodução</h3><span>ao reproduzir</span></div>
+            <p class="sim-card-sub">As mesmas opções da aba Reprodução do app.</p>
+
+            <div class="sim-field">
+              <div class="sim-field-head">
+                <div class="sim-field-label">
+                  <b>Repetições</b>
+                  <small>0 = repetir até parar (F9)</small>
+                </div>
+                <div class="stepper" role="group" aria-label="Repetições">
+                  <button type="button" class="stepper-btn" id="repeatMinus" aria-label="Diminuir repetições">−</button>
+                  <input type="number" class="stepper-input" id="repeatInput" value="2" min="0" max="9999" step="1" inputmode="numeric" aria-label="Número de repetições (0 = infinito)">
+                  <button type="button" class="stepper-btn" id="repeatPlus" aria-label="Aumentar repetições">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sim-field">
+              <div class="sim-field-head">
+                <div class="sim-field-label"><b>Velocidade</b></div>
+                <span class="sim-field-value" id="speedValue">1,00x</span>
+              </div>
+              <input type="range" class="sim-range" id="speedRange" min="0.25" max="3" step="0.05" value="1" aria-label="Velocidade de reprodução">
+              <div class="speed-chips" role="group" aria-label="Velocidades rápidas">
+                <button type="button" class="speed-chip" data-speed="0.5">0,5x</button>
+                <button type="button" class="speed-chip active" data-speed="1">1x</button>
+                <button type="button" class="speed-chip" data-speed="1.5">1,5x</button>
+                <button type="button" class="speed-chip" data-speed="2">2x</button>
+              </div>
+            </div>
+
+            <div class="sim-field">
+              <div class="sim-field-head">
+                <div class="sim-field-label">
+                  <b>Pausa entre ciclos</b>
+                  <small>Antes de cada novo ciclo</small>
+                </div>
+                <span class="sim-field-value" id="pauseValue">0,5 s</span>
+              </div>
+              <input type="range" class="sim-range" id="pauseRange" min="0" max="5" step="0.1" value="0.5" aria-label="Pausa entre repetições em segundos">
+            </div>
+          </div>
+
+          <div class="sim-card">
+            <div class="sim-card-head"><h3>Macro atual</h3><span id="macroSource">Sem preset</span></div>
+            <p class="sim-card-sub" id="macroSub">A sequência que será reproduzida.</p>
+            <div class="event-summary">
+              <span class="event-pill"><b id="eventCount">0</b> eventos</span>
+              <span class="event-pill">Duração <b id="eventDuration">0,00 s</b></span>
+            </div>
+            <div class="event-list" id="eventList" aria-live="off"></div>
+          </div>
+
+          <div class="sim-card">
+            <div class="sim-card-head"><h3>Presets de exemplo</h3><span>clique para carregar</span></div>
+            <p class="sim-card-sub">Macros prontas para testar a reprodução na hora.</p>
+            <div class="preset-list" id="presetList">
+              <button type="button" class="sim-preset" data-preset="contador" style="--tone:#8D82FF">
+                <span class="sim-preset-icon" aria-hidden="true">+</span>
+                <span class="sim-preset-text"><b>Contador em série</b><small>6 cliques · +1, +5 e +10</small></span>
+                <span class="sim-preset-go">Carregar</span>
+              </button>
+              <button type="button" class="sim-preset" data-preset="checklist" style="--tone:#38BDF8">
+                <span class="sim-preset-icon" aria-hidden="true">✓</span>
+                <span class="sim-preset-text"><b>Checklist e cor</b><small>5 cliques · alterna a checklist e a cor</small></span>
+                <span class="sim-preset-go">Carregar</span>
+              </button>
+              <button type="button" class="sim-preset" data-preset="rolagem" style="--tone:#19C992">
+                <span class="sim-preset-icon" aria-hidden="true">↕</span>
+                <span class="sim-preset-text"><b>Rolagem e destaque</b><small>3 rolagens + 2 cliques no contador</small></span>
+                <span class="sim-preset-go">Carregar</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <p class="sim-footnote reveal">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+        <span><b>Esta é uma demonstração:</b> a gravação e a reprodução acontecem apenas dentro da tela acima, com cliques e rolagens registrados pelo navegador. No app para Windows, o Macro Mouse controla o mouse de verdade em todos os monitores, com atalhos globais <b>F8/F9</b> e fail-safe no canto superior esquerdo do monitor principal. Os atalhos de teclado funcionam quando o simulador está visível na tela.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================== RECURSOS ============================== -->
+  <section class="section" id="recursos" aria-labelledby="recursosTitle">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow"><span class="dot"></span>Recursos</span>
+        <h2 id="recursosTitle">Feito para quem precisa de <span class="grad-text">confiança em cada clique</span></h2>
+        <p>O que está por baixo do capô para a reprodução sair igual à gravação — tela por tela.</p>
+      </div>
+      <div class="features-grid">
+        <article class="feature-card reveal">
+          <div class="icon-box tone-purple"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></div>
+          <h3>Precisão multi-monitor</h3>
+          <p>DPI awareness Per-Monitor V2: as coordenadas são gravadas e reproduzidas em pixels físicos, inclusive em monitores com escalas diferentes e posições negativas.</p>
+        </article>
+        <article class="feature-card reveal d1">
+          <div class="icon-box tone-cyan"><svg class="icon" aria-hidden="true"><use href="#i-mouse"/></svg></div>
+          <h3>Reprodução nativa Win32</h3>
+          <p>Movimentos e cliques via <code>SetCursorPos</code> e <code>SendInput</code>, com botões esquerdo, direito e meio e rolagem vertical e horizontal.</p>
+        </article>
+        <article class="feature-card reveal d2">
+          <div class="icon-box tone-amber"><svg class="icon" aria-hidden="true"><use href="#i-gauge"/></svg></div>
+          <h3>Ritmo sob controle</h3>
+          <p>Velocidade de 0,25x a 3x, repetições de 1 a 9.999 ou infinitas e pausa de até 60 s entre ciclos — tudo ajustável antes de reproduzir.</p>
+        </article>
+        <article class="feature-card reveal">
+          <div class="icon-box tone-rose"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></div>
+          <h3>Fail-safe discreto</h3>
+          <p>Levar o cursor ao canto superior esquerdo do monitor principal cancela a reprodução na hora. Botões pressionados são liberados ao parar.</p>
+        </article>
+        <article class="feature-card reveal d1">
+          <div class="icon-box tone-pink"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg></div>
+          <h3>Biblioteca de presets</h3>
+          <p>Salve, busque, carregue e exclua presets em JSON na pasta <code>%APPDATA%\MacroMouse\presets</code>. Os atalhos <code>Ctrl+S</code>, <code>Ctrl+L</code> e <code>F5</code> agilizam o dia a dia.</p>
+        </article>
+        <article class="feature-card reveal d2">
+          <div class="icon-box tone-emerald"><svg class="icon" aria-hidden="true"><use href="#i-zap"/></svg></div>
+          <h3>Leve e offline</h3>
+          <p>Executável de 14 MB, sem dependências pesadas como pyautogui ou Pillow. Instala em segundos e funciona sem conexão com a internet.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== FAQ ============================== -->
+  <section class="section" id="faq" aria-labelledby="faqTitle">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow"><span class="dot"></span>Perguntas frequentes</span>
+        <h2 id="faqTitle">Tudo o que você precisa saber <span class="grad-text">antes de gravar</span></h2>
+        <p>Respostas rápidas sobre monitores, atalhos, presets e a ferramenta de demonstração.</p>
+      </div>
+      <div class="faq-wrap reveal">
+        <details class="faq-item" open>
+          <summary>O Macro Mouse funciona com mais de um monitor?</summary>
+          <p>Sim. O app ativa <strong>DPI awareness Per-Monitor V2</strong> antes de qualquer janela e grava/reproduz em pixels físicos do desktop virtual. Assim, monitores com escalas diferentes (por exemplo, 125% e 100%) e posições negativas — acima ou à esquerda do principal — recebem cliques e rolagens no lugar certo.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Como interromper uma gravação ou reprodução?</summary>
+          <p>Pressione <code>F9</code> a qualquer momento — o atalho é global e funciona de qualquer janela — ou clique em <strong>Parar</strong>. Durante a reprodução, levar o cursor ao canto superior esquerdo do monitor principal também cancela. Botões que estiverem pressionados são liberados ao final.</p>
+        </details>
+        <details class="faq-item">
+          <summary>O fail-safe pode disparar sozinho?</summary>
+          <p>Ele observa apenas o canto superior esquerdo do monitor principal, em <code>(0, 0)</code>, durante a contagem, nas esperas e antes de cada evento. Se for a própria macro que colocar o cursor ali, a verificação é ignorada naquele momento. Na prática, basta não deixar o mouse parado nesse canto enquanto a reprodução roda.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Quais ações do mouse podem ser gravadas?</summary>
+          <p>Movimentos do cursor, cliques com botão esquerdo, direito e meio (pressionar e soltar) e rolagens verticais e horizontais. A gravação usa o <code>pynput</code> e a reprodução usa a API nativa do Windows.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Onde ficam salvos os presets?</summary>
+          <p>Em <code>%APPDATA%\MacroMouse\presets</code>, um arquivo JSON por preset. Eles podem ser copiados para outro computador. Presets antigos guardados ao lado do executável são migrados automaticamente para essa pasta na primeira execução.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Preciso instalar algo além do Macro Mouse?</summary>
+          <p>Não. O instalador (16,2 MB) e a versão portátil (14,3 MB) já incluem tudo o que é necessário para rodar no Windows 10 ou 11 de 64 bits. O aplicativo não precisa de internet para funcionar.</p>
+        </details>
+        <details class="faq-item">
+          <summary>A ferramenta desta página controla o meu mouse de verdade?</summary>
+          <p>Não. O simulador é uma demonstração que roda somente dentro do navegador, na tela de demonstração. Para gravar e reproduzir macros de verdade, baixe o Macro Mouse para Windows.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== DOWNLOAD ============================== -->
+  <section class="section download-section" id="download" aria-labelledby="downloadTitle">
+    <div class="container">
+      <div class="download-card reveal">
+        <div class="download-copy">
+          <span class="eyebrow"><span class="dot"></span>Download</span>
+          <h2 id="downloadTitle">Pronto para automatizar <span class="grad-text">o que se repete?</span></h2>
+          <p>Baixe o instalador ou use a versão portátil. Sem conta, sem assinatura e sem conexão com a internet.</p>
+          <div class="download-actions">
+            <a class="btn btn-primary btn-lg" href="../EXE/MacroMouse_Setup_1.0.0.exe" download>
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+              <span class="btn-stack"><span>Baixar instalador</span><span class="btn-sub">Windows 10/11 · 16,2 MB</span></span>
+            </a>
+            <a class="btn btn-secondary btn-lg" href="../EXE/MacroMouse.exe" download>
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+              <span class="btn-stack"><span>Versão portátil</span><span class="btn-sub">Executável único · 14,3 MB</span></span>
+            </a>
+          </div>
+          <ul class="download-facts">
+            <li>Versão 1.0.0</li>
+            <li>Grátis</li>
+            <li>Windows 10/11 · 64 bits</li>
+            <li>Português (Brasil)</li>
+          </ul>
+        </div>
+        <div class="download-side">
+          <div class="dl-card">
+            <span class="dl-tag">Recomendado</span>
+            <h3>Instalador completo</h3>
+            <p>Instala o Macro Mouse em Arquivos de Programas, cria atalhos no Menu Iniciar e na Área de Trabalho e inclui o desinstalador.</p>
+            <div class="dl-meta"><span>MacroMouse_Setup_1.0.0.exe</span><span>16,2 MB</span></div>
+          </div>
+          <div class="dl-card">
+            <span class="dl-tag" style="color: var(--cyan)">Sem instalação</span>
+            <h3>Versão portátil</h3>
+            <p>Um único executável para rodar de qualquer pasta ou pendrive. Os presets continuam salvos na pasta do usuário.</p>
+            <div class="dl-meta"><span>MacroMouse.exe</span><span>14,3 MB</span></div>
+          </div>
+          <div class="dl-note">
+            <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+            <span>O executável não é assinado digitalmente. Na primeira abertura, o Windows SmartScreen pode exibir um aviso: clique em <strong>Mais informações</strong> e depois em <strong>Executar assim mesmo</strong>.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <svg class="logo-svg" aria-hidden="true"><use href="#logo-mark"/></svg>
+      <span><strong>Macro Mouse</strong> · Gravador e reprodutor de macros para Windows</span>
+    </div>
+    <nav class="footer-links" aria-label="Links do rodapé">
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#simulador">Simulador</a>
+      <a href="#recursos">Recursos</a>
+      <a href="#faq">Perguntas</a>
+      <a href="#download">Download</a>
+      <a href="#topo">Voltar ao topo ↑</a>
+    </nav>
+    <span class="footer-meta">© <span id="year">2026</span> Macro Mouse · Versão 1.0.0</span>
+  </div>
+</footer>
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================
+     1. Página: ano, header e revelação ao rolar
+     ============================================================ */
+  const yearEl = document.getElementById('year');
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  const header = document.querySelector('.site-header');
+  const onScroll = () => { if (header) header.classList.toggle('scrolled', window.scrollY > 8); };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
+    revealEls.forEach((node) => revealObserver.observe(node));
+  } else {
+    revealEls.forEach((node) => node.classList.add('in'));
+  }
+
+  /* ============================================================
+     2. Simulador — elementos, estado e utilitários
+     ============================================================ */
+  const screenEl = document.getElementById('demoScreen');
+  if (!screenEl) return;
+
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    screen: screenEl,
+    app: $('demoApp'),
+    hud: $('demoHud'),
+    hudTitle: $('demoHudTitle'),
+    hudInfo: $('demoHudInfo'),
+    toast: $('demoToast'),
+    fxLayer: $('fxLayer'),
+    cursor: $('macroCursor'),
+    cursorLabel: $('cursorLabel'),
+    badge: $('simState'),
+    clock: $('demoClock'),
+    counter: $('demoCounter'),
+    note: $('demoNote'),
+    scrollBox: $('demoScroll'),
+    btnRecord: $('btnRecord'),
+    btnPlay: $('btnPlay'),
+    btnStop: $('btnStop'),
+    btnClear: $('btnClear'),
+    btnRecordLabel: $('btnRecordLabel'),
+    btnPlayLabel: $('btnPlayLabel'),
+    hint: $('transportHint'),
+    repeatInput: $('repeatInput'),
+    repeatMinus: $('repeatMinus'),
+    repeatPlus: $('repeatPlus'),
+    speedRange: $('speedRange'),
+    speedValue: $('speedValue'),
+    pauseRange: $('pauseRange'),
+    pauseValue: $('pauseValue'),
+    eventCount: $('eventCount'),
+    eventDuration: $('eventDuration'),
+    eventList: $('eventList'),
+    macroSource: $('macroSource'),
+    macroSub: $('macroSub'),
+    presetList: $('presetList'),
+    simSection: $('simulador'),
+  };
+
+  const MAX_EVENTS = 240;
+  const HOT_ZONE = 34;       // px no canto superior esquerdo da tela de demonstração
+  const SLOW_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  const sim = {
+    state: 'idle',           // 'idle' | 'recording' | 'playing'
+    events: [],
+    presetId: null,
+    repeat: 2,
+    speed: 1,
+    pause: 0.5,
+    runtime: null,
+    playback: null,
+    cursor: { x: 0, y: 0, shown: false },
+    recordStart: 0,
+    clockBase: 0,
+    inView: false,
+    toastTimer: 0,
+    lastProgrammaticCornerAt: -1e9,
+  };
+
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  const fmtSpeed = (v) => v.toFixed(2).replace('.', ',') + 'x';
+  const fmtPause = (v) => v.toFixed(1).replace('.', ',') + ' s';
+  const fmtSecs = (ms) => (Math.max(0, ms) / 1000).toFixed(2).replace('.', ',') + ' s';
+
+  function fmtClock(ms) {
+    const total = Math.max(0, ms);
+    const m = Math.floor(total / 60000);
+    const s = Math.floor((total % 60000) / 1000);
+    const d = Math.floor((total % 1000) / 100);
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + '.' + d;
+  }
+
+  /* ---------- runtime cancelável (timers + rAF + intervalo) ---------- */
+  function createRuntime() {
+    return {
+      active: true,
+      timers: new Set(),
+      raf: 0,
+      interval: 0,
+      onCancel: null,
+      cancel() {
+        if (!this.active) return;
+        this.active = false;
+        Array.from(this.timers).forEach((t) => { clearTimeout(t.id); t.finish(false); });
+        this.timers.clear();
+        if (this.raf) { cancelAnimationFrame(this.raf); this.raf = 0; }
+        if (this.interval) { clearInterval(this.interval); this.interval = 0; }
+        const cancelFn = this.onCancel;
+        this.onCancel = null;
+        if (cancelFn) cancelFn();
+      },
+    };
+  }
+
+  function resetRuntime() {
+    const rt = sim.runtime;
+    sim.runtime = null;
+    if (rt) rt.cancel();
+  }
+
+  function wait(ms) {
+    const rt = sim.runtime;
+    if (!rt || !rt.active) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      const t = {
+        id: 0,
+        finish(ok) { rt.timers.delete(t); resolve(ok); },
+      };
+      t.id = setTimeout(() => { if (rt.active) t.finish(true); }, Math.max(0, ms));
+      rt.timers.add(t);
+    });
+  }
+
+  /* ---------- HUD, toast, relógio e efeitos ---------- */
+  function showHud(tone, title, info) {
+    el.hud.hidden = false;
+    el.hud.dataset.tone = tone === 'play' ? 'play' : 'rec';
+    el.hudTitle.textContent = title;
+    el.hudInfo.textContent = info;
+  }
+
+  function hideHud() { el.hud.hidden = true; }
+
+  function showToast(message, kind) {
+    el.toast.textContent = message;
+    el.toast.dataset.kind = kind || 'info';
+    el.toast.classList.add('show');
+    clearTimeout(sim.toastTimer);
+    sim.toastTimer = setTimeout(() => { el.toast.classList.remove('show'); }, 3400);
+  }
+
+  function setClock(ms) { el.clock.textContent = fmtClock(ms); }
+
+  function startClock() {
+    const rt = sim.runtime;
+    if (!rt) return;
+    if (rt.interval) clearInterval(rt.interval);
+    sim.clockBase = performance.now();
+    setClock(0);
+    rt.interval = setInterval(() => {
+      if (rt.active) setClock(performance.now() - sim.clockBase);
+    }, 97);
+  }
+
+  function clearFx() { el.fxLayer.replaceChildren(); }
+
+  function spawnRipple(x, y, cls) {
+    const d = document.createElement('div');
+    d.className = 'fx-ripple' + (cls || '');
+    d.style.left = x + 'px';
+    d.style.top = y + 'px';
+    el.fxLayer.appendChild(d);
+    setTimeout(() => d.remove(), 640);
+  }
+
+  function spawnScrollFx(x, y, dy, dx) {
+    const d = document.createElement('div');
+    d.className = 'fx-scroll';
+    let arrow = '';
+    if (dy > 0) arrow = '↑'; else if (dy < 0) arrow = '↓';
+    if (dx > 0) arrow = arrow ? arrow + '→' : '→'; else if (dx < 0) arrow = arrow ? arrow + '←' : '←';
+    d.textContent = arrow || '↕';
+    d.style.left = x + 'px';
+    d.style.top = y + 'px';
+    d.style.setProperty('--drift', (dy > 0 ? -12 : (dy < 0 ? 12 : 0)) + 'px');
+    el.fxLayer.appendChild(d);
+    setTimeout(() => d.remove(), 740);
+  }
+
+  /* ---------- cursor da macro (somente durante a reprodução) ---------- */
+  function positionCursor(x, y) {
+    sim.cursor.x = x;
+    sim.cursor.y = y;
+    el.cursor.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+  }
+
+  function showCursorAt(x, y) {
+    if (!sim.cursor.shown) {
+      sim.cursor.shown = true;
+      el.cursor.hidden = false;
+    }
+    positionCursor(x, y);
+  }
+
+  function hideCursor() {
+    sim.cursor.shown = false;
+    el.cursor.hidden = true;
+    el.cursor.classList.remove('pressed');
+  }
+
+  function animateCursorTo(tx, ty, duration) {
+    const rt = sim.runtime;
+    if (!rt || !rt.active) return Promise.resolve(false);
+    if (!sim.cursor.shown) { showCursorAt(tx, ty); return Promise.resolve(true); }
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (ok) => {
+        if (done) return;
+        done = true;
+        if (rt.raf) { cancelAnimationFrame(rt.raf); rt.raf = 0; }
+        rt.onCancel = null;
+        resolve(ok);
+      };
+      rt.onCancel = () => finish(false);
+      if (duration <= 16 || SLOW_MOTION) { positionCursor(tx, ty); finish(true); return; }
+      const sx = sim.cursor.x;
+      const sy = sim.cursor.y;
+      const start = performance.now();
+      const step = (now) => {
+        if (!rt.active) { finish(false); return; }
+        const p = clamp((now - start) / duration, 0, 1);
+        const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        positionCursor(sx + (tx - sx) * e, sy + (ty - sy) * e);
+        if (p < 1) {
+          rt.raf = requestAnimationFrame(step);
+        } else {
+          rt.raf = 0;
+          finish(true);
+        }
+      };
+      rt.raf = requestAnimationFrame(step);
+    });
+  }
+
+  /* ---------- coordenadas relativas à tela de demonstração ---------- */
+  function toClient(x, y) {
+    const r = el.screen.getBoundingClientRect();
+    return { x: r.left + x, y: r.top + y };
+  }
+
+  function isInHotZone(clientX, clientY) {
+    const r = el.screen.getBoundingClientRect();
+    return clientX >= r.left && clientX <= r.left + HOT_ZONE && clientY >= r.top && clientY <= r.top + HOT_ZONE;
+  }
+
+  /* ============================================================
+     3. Tela de demonstração: contador, checklist, cor e rolagem
+     ============================================================ */
+  let counterValue = 0;
+
+  function setCounter(n) {
+    counterValue = n;
+    el.counter.textContent = String(counterValue);
+    el.counter.classList.remove('bump');
+    void el.counter.offsetWidth;
+    el.counter.classList.add('bump');
+  }
+
+  function setNote(text) { el.note.textContent = text; }
+
+  el.app.addEventListener('click', (e) => {
+    const target = e.target instanceof Element ? e.target : null;
+    if (!target) return;
+
+    const deltaBtn = target.closest('[data-delta]');
+    if (deltaBtn) {
+      const delta = Number(deltaBtn.dataset.delta) || 0;
+      setCounter(counterValue + delta);
+      setNote('Contador: ' + (delta < 0 ? '−' : '+') + Math.abs(delta) + ' → ' + counterValue + '.');
+      return;
+    }
+    if (target.closest('[data-reset]')) {
+      setCounter(0);
+      setNote('Contador zerado.');
+      return;
+    }
+    const swatch = target.closest('.swatch');
+    if (swatch) {
+      el.screen.style.setProperty('--demo-accent', swatch.dataset.accent);
+      el.app.querySelectorAll('.swatch').forEach((b) => {
+        const on = b === swatch;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      setNote('Cor de destaque alterada.');
+      return;
+    }
+    const check = target.closest('.check-item');
+    if (check) {
+      const on = check.classList.toggle('checked');
+      check.setAttribute('aria-pressed', on ? 'true' : 'false');
+      setNote('Item da checklist ' + (on ? 'marcado' : 'desmarcado') + '.');
+    }
+  });
+
+  /* ============================================================
+     4. Presets de exemplo (coordenadas medidas na hora)
+     ============================================================ */
+  function centerOnScreen(selector) {
+    const target = document.querySelector(selector);
+    if (!target) return { x: el.screen.clientWidth / 2, y: el.screen.clientHeight / 2 };
+    const r = target.getBoundingClientRect();
+    const s = el.screen.getBoundingClientRect();
+    return { x: (r.left + r.width / 2) - s.left, y: (r.top + r.height / 2) - s.top };
+  }
+
+  function clickOn(selector, t, button) {
+    const p = centerOnScreen(selector);
+    return { type: 'click', x: p.x, y: p.y, button: button || 0, t: t };
+  }
+
+  function scrollOn(selector, dx, dy, t) {
+    const p = centerOnScreen(selector);
+    return { type: 'scroll', x: p.x, y: p.y, dx: dx, dy: dy, t: t };
+  }
+
+  const PRESETS = [
+    {
+      id: 'contador',
+      name: 'Contador em série',
+      build() {
+        return [
+          clickOn('[data-delta="1"]', 0, 0),
+          clickOn('[data-delta="1"]', 460, 0),
+          clickOn('[data-delta="5"]', 940, 0),
+          clickOn('[data-delta="5"]', 1460, 0),
+          clickOn('[data-delta="10"]', 2000, 0),
+          clickOn('[data-delta="1"]', 2520, 0),
+        ];
+      },
+    },
+    {
+      id: 'checklist',
+      name: 'Checklist e cor',
+      build() {
+        return [
+          clickOn('.check-item:nth-child(3)', 0, 0),
+          clickOn('.check-item:nth-child(4)', 470, 0),
+          clickOn('.check-item:nth-child(1)', 940, 0),
+          clickOn('.check-item:nth-child(2)', 1420, 0),
+          clickOn('.swatch[data-accent="#38BDF8"]', 1960, 0),
+        ];
+      },
+    },
+    {
+      id: 'rolagem',
+      name: 'Rolagem e destaque',
+      build() {
+        return [
+          scrollOn('#demoScroll', 0, -3, 0),
+          scrollOn('#demoScroll', 0, -3, 520),
+          scrollOn('#demoScroll', 0, 5, 1040),
+          clickOn('.swatch[data-accent="#19C992"]', 1600, 0),
+          clickOn('[data-delta="5"]', 2100, 0),
+        ];
+      },
+    },
+  ];
+
+  function buildPresetEvents(preset) {
+    return preset.build().map((ev) => ({
+      ...ev,
+      x: clamp(ev.x, 2, Math.max(2, el.screen.clientWidth - 2)),
+      y: clamp(ev.y, 2, Math.max(2, el.screen.clientHeight - 2)),
+    }));
+  }
+
+  /* ============================================================
+     5. Lista de eventos e estados dos controles
+     ============================================================ */
+  function scrollText(ev) {
+    const parts = [];
+    if (ev.dy > 0) parts.push('↑ ' + ev.dy);
+    else if (ev.dy < 0) parts.push('↓ ' + Math.abs(ev.dy));
+    if (ev.dx > 0) parts.push('→ ' + ev.dx);
+    else if (ev.dx < 0) parts.push('← ' + Math.abs(ev.dx));
+    return parts.join(' ');
+  }
+
+  function renderEvents() {
+    const list = el.eventList;
+    const events = sim.events;
+    const n = events.length;
+    const dur = n ? events[n - 1].t : 0;
+
+    el.eventCount.textContent = String(n);
+    el.eventDuration.textContent = fmtSecs(dur);
+
+    const preset = sim.presetId ? PRESETS.find((p) => p.id === sim.presetId) : null;
+    el.macroSource.textContent = preset ? ('Preset · ' + preset.name) : (n ? 'Gravação própria' : 'Sem preset');
+    el.macroSub.textContent = preset
+      ? 'Preset de exemplo carregado — pronto para reproduzir.'
+      : (n ? 'Sequência registrada nesta sessão.' : 'A sequência que será reproduzida.');
+
+    el.presetList.querySelectorAll('.sim-preset').forEach((b) => {
+      b.classList.toggle('active', !!preset && b.dataset.preset === preset.id);
+    });
+
+    if (sim.state === 'idle') setClock(dur);
+
+    list.replaceChildren();
+    if (!n) {
+      const empty = document.createElement('div');
+      empty.className = 'event-empty';
+      const b = document.createElement('b');
+      b.textContent = 'Nenhum evento ainda';
+      const s = document.createElement('span');
+      s.textContent = 'Clique em Gravar macro, interaja com a tela de demonstração e pare com F9 — ou carregue um preset de exemplo.';
+      empty.append(b, s);
+      list.appendChild(empty);
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    events.forEach((ev, i) => {
+      const row = document.createElement('div');
+      row.className = 'event-row';
+      row.title = '(' + Math.round(ev.x) + ', ' + Math.round(ev.y) + ')';
+
+      const idx = document.createElement('span');
+      idx.className = 'event-idx';
+      idx.textContent = String(i + 1).padStart(2, '0');
+
+      const dot = document.createElement('span');
+      dot.className = 'event-dot';
+
+      const name = document.createElement('span');
+      name.className = 'event-name';
+
+      const meta = document.createElement('span');
+      meta.className = 'event-meta';
+      meta.textContent = fmtSecs(ev.t);
+
+      if (ev.type === 'scroll') {
+        dot.classList.add('scroll');
+        name.textContent = 'Rolagem ' + scrollText(ev);
+      } else {
+        const button = ev.button === 2 ? 'right' : (ev.button === 1 ? 'middle' : 'left');
+        if (button !== 'left') dot.classList.add(button);
+        name.textContent = button === 'right' ? 'Clique direito' : (button === 'middle' ? 'Clique do meio' : 'Clique esquerdo');
+      }
+
+      row.append(idx, dot, name, meta);
+      frag.appendChild(row);
+    });
+    list.appendChild(frag);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function repeatText() {
+    if (sim.repeat <= 0) return 'repetições infinitas';
+    return sim.repeat === 1 ? '1 repetição' : sim.repeat + ' repetições';
+  }
+
+  function updateControls() {
+    const idle = sim.state === 'idle';
+    const rec = sim.state === 'recording';
+    const play = sim.state === 'playing';
+    const has = sim.events.length > 0;
+
+    el.btnRecord.disabled = !idle;
+    el.btnPlay.disabled = !idle || !has;
+    el.btnStop.disabled = idle;
+    el.btnClear.disabled = !idle || !has;
+
+    el.btnRecordLabel.textContent = rec ? 'Gravando…' : 'Gravar macro';
+    el.btnPlayLabel.textContent = play ? 'Reproduzindo…' : 'Reproduzir';
+
+    el.badge.dataset.state = sim.state;
+    el.badge.textContent = rec ? 'Gravando' : (play ? 'Reproduzindo' : 'Ocioso');
+
+    el.screen.classList.toggle('is-recording', rec);
+    el.screen.classList.toggle('is-playing', play);
+    el.screen.dataset.state = sim.state;
+
+    const lock = !idle;
+    el.repeatInput.disabled = lock;
+    el.repeatMinus.disabled = lock;
+    el.repeatPlus.disabled = lock;
+    el.speedRange.disabled = lock;
+    el.pauseRange.disabled = lock;
+    el.presetList.querySelectorAll('.sim-preset').forEach((b) => { b.disabled = lock; });
+    document.querySelectorAll('.speed-chip').forEach((b) => { b.disabled = lock; });
+
+    let hint;
+    if (rec) {
+      hint = '<b>Gravando…</b> Interaja com a tela acima: cada clique e rolagem entra na sequência. <b>F9</b> encerra.';
+    } else if (play) {
+      hint = '<b>Reproduzindo…</b> <b>F9</b> ou o canto superior esquerdo da tela cancelam.';
+    } else if (has) {
+      hint = '<b>Pronto.</b> ' + repeatText() + ' · ' + fmtSpeed(sim.speed) + ' · pausa de ' + fmtPause(sim.pause) + '. Pressione <b>Reproduzir</b>.';
+    } else {
+      hint = 'Grave uma macro ou carregue um preset de exemplo para começar.';
+    }
+    el.hint.innerHTML = hint;
+  }
+
+  /* ============================================================
+     6. Gravação
+     ============================================================ */
+  function addRecordedEvent(ev) {
+    if (sim.state !== 'recording') return;
+    if (sim.events.length >= MAX_EVENTS) {
+      finishRecording('limit');
+      return;
+    }
+    sim.events.push(ev);
+    sim.presetId = null;
+    const n = sim.events.length;
+    el.hudInfo.textContent = n + (n === 1 ? ' evento' : ' eventos') + ' · F9 para parar';
+    renderEvents();
+  }
+
+  function startRecording() {
+    if (sim.state !== 'idle') return;
+    resetRuntime();
+    hideCursor();
+    hideHud();
+    clearFx();
+
+    sim.state = 'recording';
+    sim.events = [];
+    sim.presetId = null;
+    sim.playback = null;
+    sim.recordStart = performance.now();
+
+    const rt = createRuntime();
+    sim.runtime = rt;
+    startClock();
+    showHud('rec', 'Gravando', '0 eventos · F9 para parar');
+    renderEvents();
+    updateControls();
+    showToast('Gravação iniciada: clique, role e interaja com a tela acima. F9 encerra.', 'rec');
+  }
+
+  function finishRecording(reason) {
+    if (sim.state !== 'recording') return;
+    resetRuntime();
+    hideHud();
+    sim.state = 'idle';
+    const count = sim.events.length;
+
+    updateControls();
+    renderEvents();
+
+    if (count === 0) {
+      showToast('Nenhum evento gravado. Clique ou role na tela de demonstração para registrar.', 'warn');
+    } else if (reason === 'limit') {
+      showToast('Limite de ' + MAX_EVENTS + ' eventos atingido — gravação encerrada. Você já pode reproduzir.', 'warn');
+    } else {
+      showToast('Gravação concluída: ' + count + (count === 1 ? ' evento' : ' eventos') + '. Pressione Reproduzir para ver o resultado.', 'success');
+    }
+  }
+
+  function clearMacro() {
+    if (sim.state !== 'idle') return;
+    resetRuntime();
+    hideCursor();
+    hideHud();
+    clearFx();
+    sim.events = [];
+    sim.presetId = null;
+    renderEvents();
+    updateControls();
+    showToast('Macro limpa. Grave uma nova sequência ou carregue um preset de exemplo.', 'info');
+  }
+
+  function loadPreset(id) {
+    if (sim.state !== 'idle') return;
+    const preset = PRESETS.find((p) => p.id === id);
+    if (!preset) return;
+    resetRuntime();
+    hideCursor();
+    hideHud();
+    clearFx();
+    sim.events = buildPresetEvents(preset);
+    sim.presetId = preset.id;
+    renderEvents();
+    updateControls();
+    showToast('Preset “' + preset.name + '” carregado com ' + sim.events.length + ' eventos. Pressione Reproduzir.', 'info');
+  }
+
+  /* ============================================================
+     7. Ajustes: repetições, velocidade e pausa
+     ============================================================ */
+  function applyRepeat(value) {
+    let v = Math.round(Number(value));
+    if (!Number.isFinite(v)) v = sim.repeat;
+    sim.repeat = clamp(v, 0, 9999);
+    el.repeatInput.value = String(sim.repeat);
+    updateControls();
+  }
+
+  function commitRepeatInput() {
+    const raw = el.repeatInput.value.trim();
+    const num = Number(raw);
+    applyRepeat(raw === '' || !Number.isFinite(num) ? sim.repeat : num);
+  }
+
+  function applySpeed(value) {
+    sim.speed = clamp(Math.round(Number(value) * 100) / 100, 0.25, 3);
+    el.speedRange.value = String(sim.speed);
+    el.speedValue.textContent = fmtSpeed(sim.speed);
+    el.speedRange.style.setProperty('--fill', (((sim.speed - 0.25) / (3 - 0.25)) * 100).toFixed(1) + '%');
+    document.querySelectorAll('.speed-chip').forEach((b) => {
+      const active = Math.abs(Number(b.dataset.speed) - sim.speed) < 0.001;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    updateControls();
+  }
+
+  function applyPause(value) {
+    sim.pause = clamp(Math.round(Number(value) * 10) / 10, 0, 5);
+    el.pauseRange.value = String(sim.pause);
+    el.pauseValue.textContent = fmtPause(sim.pause);
+    el.pauseRange.style.setProperty('--fill', ((sim.pause / 5) * 100).toFixed(1) + '%');
+    updateControls();
+  }
+
+  /* ============================================================
+     8. Reprodução
+     ============================================================ */
+  function performEvent(ev, x, y, rt) {
+    return new Promise((resolve) => {
+      if (ev.type === 'scroll') {
+        const dy = Number(ev.dy) || 0;
+        const dx = Number(ev.dx) || 0;
+        el.cursorLabel.textContent = 'Rolagem ' + scrollText(ev);
+        spawnScrollFx(x, y, dy, dx);
+        el.scrollBox.scrollTop += -dy * 46;
+        el.scrollBox.scrollLeft += dx * 46;
+        setTimeout(() => {
+          if (rt.active && sim.state === 'playing') el.cursorLabel.textContent = 'Cursor';
+        }, 340);
+        resolve(true);
+        return;
+      }
+
+      const button = ev.button === 2 ? 2 : (ev.button === 1 ? 1 : 0);
+      const names = ['Clique esquerdo', 'Clique do meio', 'Clique direito'];
+      const cls = ['', ' middle', ' right'][button];
+      el.cursorLabel.textContent = names[button];
+      spawnRipple(x, y, cls);
+      el.cursor.classList.add('pressed');
+      setTimeout(() => { if (rt.active) el.cursor.classList.remove('pressed'); }, 140);
+
+      // Só o botão esquerdo aciona os controles da tela de demonstração.
+      if (button === 0) {
+        const c = toClient(x, y);
+        const target = document.elementFromPoint(c.x, c.y);
+        if (target && el.app.contains(target)) {
+          const actionable = target.closest('[data-delta], [data-reset], .swatch, .check-item');
+          if (actionable) {
+            try { actionable.click(); } catch (err) { /* ignora */ }
+          }
+        }
+      }
+      resolve(true);
+    });
+  }
+
+  async function startPlayback() {
+    if (sim.state !== 'idle') return;
+    if (!sim.events.length) {
+      showToast('Grave uma macro ou carregue um preset de exemplo antes de reproduzir.', 'warn');
+      return;
+    }
+
+    // Presets são remedidos na hora da reprodução (a tela pode ter mudado de tamanho).
+    const preset = sim.presetId ? PRESETS.find((p) => p.id === sim.presetId) : null;
+    if (preset) {
+      sim.events = buildPresetEvents(preset);
+      renderEvents();
+    }
+
+    resetRuntime();
+    const rt = createRuntime();
+    sim.runtime = rt;
+    sim.state = 'playing';
+
+    const events = sim.events.map((ev) => ({ ...ev }));
+    const total = events.length;
+    const repeat = clamp(Math.floor(sim.repeat), 0, 9999);
+    const infinite = repeat <= 0;
+    const speed = clamp(sim.speed, 0.25, 3);
+    const pauseMs = Math.max(0, sim.pause) * 1000;
+    const playback = { loopsDone: 0, total: total, repeat: repeat, infinite: infinite };
+    sim.playback = playback;
+
+    hideCursor();
+    hideHud();
+    clearFx();
+    clearTimeout(sim.toastTimer);
+    el.toast.classList.remove('show');
+    setClock(0);
+    showHud('play', 'Reproduzindo', 'Preparando reprodução · F9 para parar');
+    updateControls();
+
+    // Contagem regressiva (interrompível por F9 ou fail-safe)
+    for (let c = 3; c >= 1; c--) {
+      if (!rt.active) return;
+      showHud('play', 'Reproduzindo', 'Iniciando em ' + c + '… · F9 para parar');
+      if (!(await wait(480))) return;
+    }
+    if (!rt.active) return;
+
+    // Relógio e cursor no primeiro evento
+    sim.clockBase = performance.now();
+    setClock(0);
+    rt.interval = setInterval(() => { if (rt.active) setClock(performance.now() - sim.clockBase); }, 97);
+
+    const first = events[0];
+    showCursorAt(clamp(first.x, 0, el.screen.clientWidth), clamp(first.y, 0, el.screen.clientHeight));
+    el.cursorLabel.textContent = 'Cursor';
+
+    let loopsDone = 0;
+    while (rt.active && (infinite || loopsDone < repeat)) {
+      loopsDone += 1;
+      playback.loopsDone = loopsDone;
+      showHud('play', 'Reproduzindo', infinite
+        ? ('Repetição ' + loopsDone + ' · F9 para parar')
+        : ('Repetição ' + loopsDone + ' de ' + repeat + ' · F9 para parar'));
+
+      let prevT = 0;
+      for (let i = 0; i < events.length; i++) {
+        if (!rt.active) return;
+        const ev = events[i];
+        const gap = Math.max(0, ((ev.t - prevT) / speed));
+        prevT = ev.t;
+        const tx = clamp(ev.x, 0, el.screen.clientWidth);
+        const ty = clamp(ev.y, 0, el.screen.clientHeight);
+
+        if (gap > 0) {
+          const animPromise = animateCursorTo(tx, ty, Math.min(gap, 240));
+          const waited = await wait(gap);
+          const animated = await animPromise;
+          if (!waited || !animated || !rt.active) return;
+        } else {
+          const animated = await animateCursorTo(tx, ty, 0);
+          if (!animated || !rt.active) return;
+        }
+
+        // Se for a própria macro que colocar o cursor no canto, o fail-safe não dispara.
+        if (tx <= HOT_ZONE && ty <= HOT_ZONE) sim.lastProgrammaticCornerAt = performance.now();
+        await performEvent(ev, tx, ty, rt);
+        if (!rt.active) return;
+      }
+
+      if (infinite || loopsDone < repeat) {
+        const label = 'Repetição ' + loopsDone + (infinite ? '' : ' de ' + repeat) + ' concluída';
+        showHud('play', 'Reproduzindo', pauseMs > 0
+          ? (label + ' · pausa de ' + fmtPause(sim.pause))
+          : (label + ' · próximo ciclo'));
+        if (!(await wait(Math.max(pauseMs, 40)))) return;
+      }
+    }
+    if (!rt.active) return;
+    finishPlayback('complete');
+  }
+
+  function finishPlayback(reason) {
+    if (sim.state !== 'playing') return;
+    const pb = sim.playback || { loopsDone: 0, total: sim.events.length };
+    resetRuntime();
+    hideCursor();
+    hideHud();
+    clearFx();
+    sim.state = 'idle';
+    sim.playback = null;
+    updateControls();
+    renderEvents();
+
+    if (reason === 'complete') {
+      const loopsTxt = pb.loopsDone === 1 ? '1 repetição' : pb.loopsDone + ' repetições';
+      showToast('Macro concluída: ' + pb.total + (pb.total === 1 ? ' evento' : ' eventos') + ' em ' + loopsTxt + '.', 'success');
+    } else if (reason === 'failsafe') {
+      showToast('Interrompido pelo fail-safe (canto superior esquerdo).', 'warn');
+    } else {
+      showToast('Reprodução interrompida (F9).', 'info');
+    }
+  }
+
+  /* ---------- fail-safe: canto superior esquerdo da tela de demonstração ---------- */
+  function triggerFailsafe() {
+    if (sim.state !== 'playing') return;
+    finishPlayback('failsafe');
+  }
+
+  function checkFailsafe(clientX, clientY) {
+    if (sim.state !== 'playing') return;
+    if (performance.now() - sim.lastProgrammaticCornerAt < 220) return;
+    if (isInHotZone(clientX, clientY)) triggerFailsafe();
+  }
+
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    checkFailsafe(e.clientX, e.clientY);
+  }, { passive: true });
+
+  window.addEventListener('pointerdown', (e) => {
+    checkFailsafe(e.clientX, e.clientY);
+  }, true);
+
+  /* ============================================================
+     9. Entrada do usuário na tela de demonstração
+     ============================================================ */
+  el.screen.addEventListener('contextmenu', (e) => e.preventDefault());
+  el.screen.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });
+
+  // Durante a reprodução, cliques reais do usuário na tela não interferem na macro.
+  el.screen.addEventListener('click', (e) => {
+    if (sim.state === 'playing' && e.isTrusted) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
+  el.screen.addEventListener('pointerdown', (e) => {
+    if (sim.state === 'playing' && e.isTrusted) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    if (e.button === 1) e.preventDefault();
+    if (sim.state !== 'recording') return;
+    if (e.button !== 0 && e.button !== 1 && e.button !== 2) return;
+    if (isInHotZone(e.clientX, e.clientY)) return;
+    const s = el.screen.getBoundingClientRect();
+    addRecordedEvent({
+      type: 'click',
+      x: clamp(e.clientX - s.left, 0, s.width),
+      y: clamp(e.clientY - s.top, 0, s.height),
+      button: e.button,
+      t: Math.round(performance.now() - sim.recordStart),
+    });
+  }, { capture: true, passive: false });
+
+  el.screen.addEventListener('wheel', (e) => {
+    if (sim.state === 'idle') return;
+    e.preventDefault();
+    if (sim.state !== 'recording') return;
+    if (isInHotZone(e.clientX, e.clientY)) return;
+
+    let rawX = e.deltaX;
+    let rawY = e.deltaY;
+    if (e.deltaMode === 1) { rawX *= 40; rawY *= 40; }          // linhas
+    else if (e.deltaMode === 2) { rawX *= 400; rawY *= 400; }   // páginas
+
+    const stepX = rawX === 0 ? 0 : Math.sign(rawX) * Math.max(1, Math.round(Math.abs(rawX) / 100));
+    const stepY = rawY === 0 ? 0 : Math.sign(rawY) * Math.max(1, Math.round(Math.abs(rawY) / 100));
+    if (stepX === 0 && stepY === 0) return;
+
+    // Rola a lista de demonstração na hora (igual à reprodução).
+    el.scrollBox.scrollTop += rawY * 0.55;
+    el.scrollBox.scrollLeft += rawX * 0.55;
+
+    const s = el.screen.getBoundingClientRect();
+    const x = clamp(e.clientX - s.left, 0, s.width);
+    const y = clamp(e.clientY - s.top, 0, s.height);
+    // Convenção do pynput: dy positivo = para cima, dx positivo = para a direita.
+    const dySteps = -stepY;
+    const dxSteps = stepX;
+    spawnScrollFx(x, y, dySteps, dxSteps);
+    addRecordedEvent({
+      type: 'scroll',
+      x: x,
+      y: y,
+      dx: dxSteps,
+      dy: dySteps,
+      t: Math.round(performance.now() - sim.recordStart),
+    });
+  }, { passive: false });
+
+  /* ============================================================
+     10. Controles do simulador
+     ============================================================ */
+  el.btnRecord.addEventListener('click', () => { if (sim.state === 'idle') startRecording(); });
+  el.btnPlay.addEventListener('click', () => { if (sim.state === 'idle') startPlayback(); });
+  el.btnStop.addEventListener('click', () => {
+    if (sim.state === 'recording') finishRecording('user');
+    else if (sim.state === 'playing') finishPlayback('user');
+  });
+  el.btnClear.addEventListener('click', clearMacro);
+
+  el.presetList.addEventListener('click', (e) => {
+    const btn = e.target instanceof Element ? e.target.closest('.sim-preset') : null;
+    if (!btn || btn.disabled) return;
+    loadPreset(btn.dataset.preset);
+  });
+
+  el.repeatMinus.addEventListener('click', () => applyRepeat(sim.repeat - 1));
+  el.repeatPlus.addEventListener('click', () => applyRepeat(sim.repeat + 1));
+  el.repeatInput.addEventListener('input', () => {
+    const raw = el.repeatInput.value.trim();
+    const num = Number(raw);
+    if (raw !== '' && Number.isFinite(num)) {
+      sim.repeat = clamp(Math.round(num), 0, 9999);
+      updateControls();
+    }
+  });
+  el.repeatInput.addEventListener('change', commitRepeatInput);
+  el.repeatInput.addEventListener('blur', commitRepeatInput);
+  el.repeatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      commitRepeatInput();
+      el.repeatInput.blur();
+    }
+  });
+
+  el.speedRange.addEventListener('input', () => applySpeed(el.speedRange.value));
+  document.querySelectorAll('.speed-chip').forEach((b) => {
+    b.addEventListener('click', () => applySpeed(b.dataset.speed));
+  });
+  el.pauseRange.addEventListener('input', () => applyPause(el.pauseRange.value));
+
+  /* ---------- atalhos F8 (gravar) e F9 (parar), ativos com o simulador visível ---------- */
+  window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key !== 'F8' && e.key !== 'F9') return;
+    if (!sim.inView) return;
+    e.preventDefault();
+    if (e.key === 'F8') {
+      if (sim.state === 'idle') startRecording();
+    } else if (sim.state === 'recording') {
+      finishRecording('user');
+    } else if (sim.state === 'playing') {
+      finishPlayback('user');
+    }
+  }, true);
+
+  if ('IntersectionObserver' in window && el.simSection) {
+    const visObserver = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { sim.inView = en.isIntersecting; });
+    }, { threshold: 0.05 });
+    visObserver.observe(el.simSection);
+  } else {
+    sim.inView = true;
+  }
+
+  /* ---------- inicialização ---------- */
+  el.repeatInput.value = '2';
+  applySpeed(1);
+  applyPause(0.5);
+  renderEvents();
+  updateControls();
+})();
+</script>
+</body>
+</html>
